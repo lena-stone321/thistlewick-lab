@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Blender scene</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #303030 }
+  canvas { display: block }
+  #note { position: fixed; inset: auto 16px 16px; color: #eee; font: 14px/1.4 system-ui, sans-serif; text-shadow: 0 1px 3px #000; pointer-events: none }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="note" role="status">Loading the scene…</div>
+<script type="module" onerror="document.getElementById('note').textContent = 'The 3D viewer did not load. Check your connection, then reload the page.'">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const CHECK_EVERY = 10_000;
+const note = document.getElementById('note');
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (error) {
+  note.textContent = 'This browser cannot show 3D graphics.';
+  throw error;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 0.85;
+renderer.shadowMap.enabled = true;
+document.body.prepend(renderer.domElement);
+
+// Blender's own lights come with the scene. This soft light keeps scenes without lights visible.
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x303030);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.2;
+
+const camera = new THREE.PerspectiveCamera();
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+let moved = false; // Once a visitor turns the view, updates leave it where it is.
+controls.addEventListener('start', () => { moved = true; });
+
+let lens = { fov: 40, aspect: 1 };
+function resize() {
+  // A window narrower than the Blender camera's picture gets a wider angle, so nothing is cut off at the sides.
+  const aspect = innerWidth / innerHeight;
+  const half = Math.tan(THREE.MathUtils.degToRad(lens.fov / 2)) * Math.max(1, lens.aspect / aspect);
+  camera.fov = THREE.MathUtils.radToDeg(Math.atan(half)) * 2;
+  camera.aspect = aspect;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', resize);
+
+// Starts from the Blender camera, or shows the whole scene when it has none.
+function look(source, centre, radius) {
+  if (source) {
+    const forward = source.getWorldDirection(new THREE.Vector3());
+    source.getWorldPosition(camera.position);
+    const distance = centre.clone().sub(camera.position).dot(forward);
+    controls.target.copy(camera.position).addScaledVector(forward, Math.max(distance, 0.1));
+    lens = { fov: source.fov, aspect: source.aspect };
+  } else {
+    camera.position.copy(centre).add(new THREE.Vector3(1, 0.7, 1).setLength(radius * 3.2));
+    controls.target.copy(centre);
+    lens = { fov: 40, aspect: 1 };
+  }
+}
+
+function free(old) {
+  old.traverse((object) => {
+    object.geometry?.dispose();
+    if (object.isLight) object.dispose();
+    for (const material of [object.material ?? []].flat()) {
+      for (const value of Object.values(material)) if (value?.isTexture) value.dispose();
+      material.dispose();
+    }
+  });
+}
+
+let model;
+let mixer;
+function show(gltf) {
+  if (model) {
+    scene.remove(model);
+    free(model);
+  }
+  model = gltf.scene;
+  model.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(model);
+  const centre = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
+  const radius = box.isEmpty() ? 1 : box.getSize(new THREE.Vector3()).length() / 2;
+
+  model.traverse((object) => {
+    if (object.isMesh) object.castShadow = object.receiveShadow = true;
+    if (!object.isLight) return;
+    object.castShadow = true;
+    object.shadow.mapSize.set(1024, 1024);
+    object.shadow.normalBias = 0.03;
+    if (object.isDirectionalLight) {
+      Object.assign(object.shadow.camera, { left: -radius, right: radius, bottom: -radius, top: radius, near: -4 * radius, far: 4 * radius });
+    }
+  });
+  scene.add(model);
+
+  mixer = new THREE.AnimationMixer(model);
+  for (const clip of gltf.animations) mixer.clipAction(clip).play();
+
+  if (!moved) look(gltf.cameras[0], centre, radius);
+  camera.near = Math.max(0.05, radius / 500);
+  camera.far = Math.max(1000, radius * 50);
+  resize();
+}
+
+// scene.json names the newest export. Every export has its own file name, so a cached copy never stands in for a new one.
+const loader = new GLTFLoader();
+let updated = '';
+let busy = false;
+async function check() {
+  if (busy || document.hidden) return;
+  busy = true;
+  try {
+    const latest = await (await fetch(`scene.json?t=${Date.now()}`)).json();
+    if (latest.updated > updated) {
+      show(await loader.loadAsync(latest.file));
+      updated = latest.updated;
+      const time = new Date(updated).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+      note.textContent = `${latest.change} · ${time}`;
+    }
+  } catch (error) {
+    console.warn('The scene could not be checked', error);
+    if (!updated) note.textContent = 'The scene is not available yet. Trying again…';
+  }
+  busy = false;
+}
+check();
+setInterval(check, CHECK_EVERY);
+document.addEventListener('visibilitychange', check);
+
+let last = 0;
+renderer.setAnimationLoop((time) => {
+  mixer?.update((time - last) / 1000);
+  last = time;
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
