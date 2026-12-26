@@ -18,18 +18,20 @@ def publish(change):
     bpy.ops.wm.save_as_mainfile(filepath=str(LIVE / "scene.blend"), compress=True)
     (LIVE / "scene.blend1").unlink(missing_ok=True)
 
-    export = LIVE / "export.glb"
+    # Everything goes into one JSON file, because the page's host redirects .glb files to another address.
+    bpy.context.preferences.addons["io_scene_gltf2"].preferences.allow_embedded_format = True
+    export = LIVE / "export.gltf"
     bpy.ops.export_scene.gltf(
         filepath=str(export),
-        export_format="GLB",
+        export_format="GLTF_EMBEDDED",
         export_apply=True,
         export_cameras=True,
         export_lights=True,
         export_import_convert_lighting_mode="COMPAT",
         use_visible=True,
     )
-    name = f"scene-{hashlib.sha256(export.read_bytes()).hexdigest()[:8]}.glb"
-    for old in LIVE.glob("scene-*.glb"):
+    name = f"scene-{hashlib.sha256(export.read_bytes()).hexdigest()[:8]}.json"
+    for old in LIVE.glob("scene-*.json"):
         old.unlink()
     export.rename(LIVE / name)
 
