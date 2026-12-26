@@ -26,7 +26,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const CHECK_EVERY = 5_000;
 const note = document.getElementById('note');
 
 let renderer;
@@ -130,7 +129,7 @@ function show(gltf) {
 const loader = new GLTFLoader();
 const tags = {};
 let shown = '';
-async function check(url) {
+async function load(url) {
   try {
     const response = await fetch(url, { cache: 'no-cache' });
     if (!response.ok) throw new Error(`${url} answered ${response.status}`);
@@ -150,22 +149,24 @@ async function check(url) {
     if (!shown) note.textContent = 'The scene is not available yet. Trying again…';
   }
 }
+let queue = Promise.resolve();
+function check(url) {
+  queue = queue.then(() => load(url));
+}
 
-// raw.githack.com keeps old copies for minutes. jsDelivr's copy can be cleared after a push, so most checks go there.
-const sources = ['scene.json'];
-if (location.host === 'raw.githack.com') {
-  const [, owner, repository, ...path] = location.pathname.split('/');
-  const branch = encodeURIComponent(path.slice(0, -2).join('/'));
-  sources.unshift(`https://cdn.jsdelivr.net/gh/${owner}/${repository}@${branch}/live/scene.json`);
-}
-async function watch() {
-  for (let turn = 1; ; turn += 1) {
-    const second = shown ? turn % 12 === 0 : turn % 2 === 0;
-    if (!document.hidden) await check(second ? sources.at(-1) : sources[0]);
-    await new Promise((resolve) => setTimeout(resolve, CHECK_EVERY));
-  }
-}
-watch();
+// announce.sh sends the commit of each new version here, and jsDelivr serves an exact commit at once.
+let pause;
+new EventSource('https://ntfy.sh/thistlewick-lab-live-30db1387/sse?since=12h').onmessage = ({ data }) => {
+  const commit = JSON.parse(data).message;
+  if (!/^[0-9a-f]{40}$/.test(commit)) return;
+  // Earlier messages arrive in one go. Only the last one matters.
+  clearTimeout(pause);
+  pause = setTimeout(check, 200, `https://cdn.jsdelivr.net/gh/lena-stone321/thistlewick-lab@${commit}/live/scene.json`);
+};
+
+// The copy next to the page can be minutes behind, so it is for visits without a recent change and for missed messages.
+setTimeout(() => { if (!shown) check('scene.json'); }, 1500);
+setInterval(() => { if (!document.hidden) check('scene.json'); }, 60_000);
 
 let last = 0;
 renderer.setAnimationLoop((time) => {

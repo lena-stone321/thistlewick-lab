@@ -10,6 +10,4 @@ To show a change:
 
 1. Run `live/publish.py` in Blender.
 2. Commit and push the `live` folder.
-3. Clear the old copy, so that open pages change within seconds:
-
-       curl "https://purge.jsdelivr.net/gh/lena-stone321/thistlewick-lab@$(git branch --show-current | sed 's#/#%2F#g')/live/scene.json"
+3. Run `live/announce.sh`. Open pages change within seconds. Without it, they can take several minutes.
