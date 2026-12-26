@@ -26,7 +26,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const CHECK_EVERY = 10_000;
+const CHECK_EVERY = 5_000;
 const note = document.getElementById('note');
 
 let renderer;
@@ -126,30 +126,46 @@ function show(gltf) {
   resize();
 }
 
-// scene.json names the newest export. Every export has its own file name, so a cached copy never stands in for a new one.
+// scene.json is a glTF export that also says when it was made and what changed.
 const loader = new GLTFLoader();
-let updated = '';
-let busy = false;
-async function check() {
-  if (busy || document.hidden) return;
-  busy = true;
+const tags = {};
+let shown = '';
+async function check(url) {
   try {
-    const latest = await (await fetch(`scene.json?t=${Date.now()}`)).json();
-    if (latest.updated > updated) {
-      show(await loader.loadAsync(latest.file));
-      updated = latest.updated;
+    const response = await fetch(url, { cache: 'no-cache' });
+    if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+    const tag = response.headers.get('etag');
+    if (tag && tag === tags[url]) return;
+    const data = await response.json();
+    const { updated, change } = data.asset.extras;
+    if (updated > shown) {
+      show(await loader.parseAsync(data, ''));
+      shown = updated;
       const time = new Date(updated).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
-      note.textContent = `${latest.change} · ${time}`;
+      note.textContent = `${change} · ${time}`;
     }
+    tags[url] = tag;
   } catch (error) {
     console.warn('The scene could not be checked', error);
-    if (!updated) note.textContent = 'The scene is not available yet. Trying again…';
+    if (!shown) note.textContent = 'The scene is not available yet. Trying again…';
   }
-  busy = false;
 }
-check();
-setInterval(check, CHECK_EVERY);
-document.addEventListener('visibilitychange', check);
+
+// raw.githack.com keeps old copies for minutes. jsDelivr's copy can be cleared after a push, so most checks go there.
+const sources = ['scene.json'];
+if (location.host === 'raw.githack.com') {
+  const [, owner, repository, ...path] = location.pathname.split('/');
+  const branch = encodeURIComponent(path.slice(0, -2).join('/'));
+  sources.unshift(`https://cdn.jsdelivr.net/gh/${owner}/${repository}@${branch}/live/scene.json`);
+}
+async function watch() {
+  for (let turn = 1; ; turn += 1) {
+    const second = shown ? turn % 12 === 0 : turn % 2 === 0;
+    if (!document.hidden) await check(second ? sources.at(-1) : sources[0]);
+    await new Promise((resolve) => setTimeout(resolve, CHECK_EVERY));
+  }
+}
+watch();
 
 let last = 0;
 renderer.setAnimationLoop((time) => {

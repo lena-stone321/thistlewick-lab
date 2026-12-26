@@ -6,4 +6,10 @@
 
     https://raw.githack.com/lena-stone321/thistlewick-lab/<branch>/live/index.html
 
-To show a change, run `live/publish.py` in Blender, then commit and push the `live` folder.
+To show a change:
+
+1. Run `live/publish.py` in Blender.
+2. Commit and push the `live` folder.
+3. Clear the old copy, so that open pages change within seconds:
+
+       curl "https://purge.jsdelivr.net/gh/lena-stone321/thistlewick-lab@$(git branch --show-current | sed 's#/#%2F#g')/live/scene.json"
