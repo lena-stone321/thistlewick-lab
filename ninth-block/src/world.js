@@ -193,10 +193,10 @@ export class World {
 
   resetLoose() {
     for (const o of this.loose) {
-      o.pos.set(o.home.x, o.home.y, o.home.z); o.quat.setFromAxisAngle(UP, o.home.yaw); o.vel.set(0, 0, 0); o.spin.set(0, 0, 0);
+      o.pos.set(o.home.x, o.home.y, o.home.z); if (o.home.q) o.quat.copy(o.home.q); else o.quat.setFromAxisAngle(UP, o.home.yaw); o.vel.set(0, 0, 0); o.spin.set(0, 0, 0);
       o.awake = o.broken = false;
       for (const c of o.boxes) c.on = true;
-      this.batch.setMatrixAt(o.id, M.compose(o.pos, o.quat, ONE));
+      (o.batch || this.batch).setMatrixAt(o.id, M.compose(o.pos, o.quat, ONE));
     }
     for (const c of this.casings) { c.life = 0; this.batch.setVisibleAt(c.id, false); }
     this.jets.length = 0;
@@ -239,7 +239,7 @@ export class World {
       }
       if (G.physics.pushOut(o.pos, 0.3, o.pos.y + 0.1, o.pos.y + 0.9, null)) { o.vel.x *= -0.3; o.vel.z *= -0.3; }
       if (o.vel.lengthSq() < 0.02 && o.spin.lengthSq() < 0.02 && o.settled) o.awake = false;
-      this.batch.setMatrixAt(o.id, M.compose(o.pos, o.quat, ONE));
+      (o.batch || this.batch).setMatrixAt(o.id, M.compose(o.pos, o.quat, ONE));
     }
     for (const c of this.casings) {
       if (c.life <= 0) continue;

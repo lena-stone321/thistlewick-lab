@@ -84,7 +84,7 @@ export function buildSounds(rng) {
   const voice = (d, f0, forms, breath, env) => { const src = osc(d, f0, saw); add(src, noise(d), breath); const a = zero(d); for (const [f, q, g] of forms) add(a, peak(band(src.slice(), f, q)), g); return shape(a, env); };
   B.scream = make(4, (i) => { const d = 0.75 + rng.next() * 0.45, b = 470 + i * 60; return done(voice(d, (t) => b * (1 + 0.42 * Math.sin(Math.PI * Math.min(1, t / d * 1.15))) + 16 * Math.sin(t * 39), [[930, 7, 1], [1480, 8, 0.7], [2900, 7, 0.35]], 0.25, (t, u) => Math.min(1, t / 0.05) * (1 - u) ** 0.7), 0.6); });
   const grunt = (d, f, v) => voice(d, (t) => f * (1 - 0.32 * t / d), [[590 * v, 6, 1], [1080 * v, 7, 0.55], [2380, 7, 0.18]], 0.35, (t, u) => Math.min(1, t / 0.018) * (1 - u) ** 1.4);
-  B.hurt = make(3, (i) => done(seq(0.35, [[0, grunt(0.2, 135 + i * 9, 1 + i * 0.05), 1], [0, sweep(0.12, 150, 70, 0.02, 0.03), 0.8]]), 0.7)); B.down = [done(seq(1.4, [[0, grunt(0.55, 128, 0.95), 1], [0.5, sweep(0.4, 95, 40, 0.03, 0.09), 1.1], [0.5, peak(decay(low(noise(0.3), 500), 0.05)), 0.7]]), 0.85)];
+  B.hurt = make(3, (i) => done(seq(0.35, [[0, grunt(0.19, 232 + i * 17, 1.17 + i * 0.04), 1], [0, sweep(0.12, 150, 70, 0.02, 0.03), 0.8]]), 0.7)); B.down = [done(seq(1.4, [[0, grunt(0.55, 214, 1.13), 1], [0.5, sweep(0.4, 95, 40, 0.03, 0.09), 1.1], [0.5, peak(decay(low(noise(0.3), 500), 0.05)), 0.7]]), 0.85)];
 
   // ---------------------------------------------------------------- phones, menus, distant life
   B.ring = [done((() => { const a = zero(2.2); for (let t = 0; t < 1.8; t += 0.043) add(a, ring(0.3, [[1340, 1, 0.05], [1690, 0.8, 0.045], [2760, 0.45, 0.03], [4100, 0.2, 0.02]]), 0.6 + 0.12 * rng.next(), t); return a; })(), 0.8)];

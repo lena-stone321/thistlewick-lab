@@ -10,6 +10,7 @@ import { City, loadCity } from './city.js';
 import { loadPeople } from './people.js';
 import { loadFleet } from './fleet.js';
 import { Room, loadRoom } from './room.js';
+import { Street, loadStreet } from './street.js';
 import { Sky } from './sky.js';
 import { Effects } from './effects.js';
 import { Post } from './post.js';
@@ -50,10 +51,10 @@ class Game {
       const r = this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
       r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; r.setPixelRatio(1);
       this.audio = new Sound(this); const voices = this.audio.loadVoices('assets/voices/');
-      const got = [0, 0, 0, 0, 0], sharp = Math.min(8, r.capabilities.getMaxAnisotropy()), report = (i, k) => { got[i] = k; this.hud.progress((got[0] * 0.22 + got[1] * 0.33 + got[2] * 0.24 + got[3] * 0.14 + got[4] * 0.07) * 0.8, 'Loading the city'); };
-      const [assets, people, land, fleet, home] = await Promise.all([loadAssets('assets/', sharp, (k) => report(0, k)), loadPeople('assets/', sharp, (k) => report(1, k)), loadCity('assets/', sharp, (k) => report(2, k)), loadFleet('assets/', sharp, (k) => report(3, k)), loadRoom('assets/', sharp, (k) => report(4, k))]); this.assets = assets; this.fleet = fleet; this.cityMap = land.map; this.rig = people.rig; this.figures = people.figures;
+      const got = [0, 0, 0, 0, 0, 0], sharp = Math.min(8, r.capabilities.getMaxAnisotropy()), report = (i, k) => { got[i] = k; this.hud.progress((got[0] * 0.22 + got[1] * 0.33 + got[2] * 0.24 + got[3] * 0.12 + got[4] * 0.05 + got[5] * 0.04) * 0.8, 'Loading the city'); };
+      const [assets, people, land, fleet, home, street] = await Promise.all([loadAssets('assets/', sharp, (k) => report(0, k)), loadPeople('assets/', sharp, (k) => report(1, k)), loadCity('assets/', sharp, (k) => report(2, k)), loadFleet('assets/', sharp, (k) => report(3, k)), loadRoom('assets/', sharp, (k) => report(4, k)), loadStreet('assets/', sharp, (k) => report(5, k))]); this.assets = assets; this.fleet = fleet; this.cityMap = land.map; this.rig = people.rig; this.figures = people.figures;
       await voices; this.hud.progress(0.82, 'Laying the streets'); await this.breathe();
-      this.world = new World(this); this.world.build(); this.room = new Room(this); this.city = new City(this); this.city.build(land.pack, land.tex, land.info);
+      this.world = new World(this); this.world.build(); this.room = new Room(this); this.city = new City(this); this.city.build(land.pack, land.tex, land.info); this.street = new Street(this); this.street.build(street);
       this.sky = new Sky(this); this.fx = new Effects(this); this.post = new Post(r); this.shots = new Ballistics(this); this.camera = new CameraRig(this); this.pickups = new Pickups(this); this.pickups.build();
       this.hud.progress(0.87, 'Waking the neighbours'); await this.breathe();
       this.player = new Player(this); this.cars = new Vehicles(this); this.cars.build(); this.air = new Air(this); this.air.build(); this.room.build(home); this.npc = new Npcs(this); this.npc.build();
@@ -150,7 +151,7 @@ class Game {
       P.step(h, first); this.cars.step(h, first); this.npc.step(h);
     }
     if (C.shot && C.shot.type === 'free') this.focus.set(C.shot.to.x, this.room.inside ? C.shot.to.y : 0, C.shot.to.z); else this.focus.copy(P.pos);
-    P.update(dt); this.npc.update(dt); C.update(dt); this.cars.update(dt); this.air.update(dt); this.room.update(dt); this.world.update(dt, this.focus); this.city.update(dt, C.cam.position, this.sky.night); this.pickups.update(dt); this.missions.update(dt); this.sky.update(dt, this.focus); this.fx.update(dt, C.cam); this.audio.update(dt);
+    P.update(dt); this.npc.update(dt); C.update(dt); this.cars.update(dt); this.air.update(dt); this.room.update(dt); this.world.update(dt, this.focus); this.street.update(dt, C.cam.position); this.city.update(dt, C.cam.position, this.sky.night); this.pickups.update(dt); this.missions.update(dt); this.sky.update(dt, this.focus); this.fx.update(dt, C.cam); this.audio.update(dt);
     this.grey += ((P.dead || this.state === 'failed' ? 1 : 0) - this.grey) * Math.min(1, dt * 2.5);
   }
 

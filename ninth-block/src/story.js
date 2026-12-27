@@ -8,12 +8,14 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // ================================================================ behind the title screen
 export function* attract(m) {
-  const { G } = m; G.player.frozen = true; G.sky.running = false; G.sky.free = false; G.sky.setHour(18.05, true); G.sky.set('clear', true); m.stand('mags'); m.stand('vin', 'vin', 'phone');
-  const shots = [
-    [V(6.5, 2.1, 38), V(0, 7, 0), 42, V(-0.35, 0.05, -0.5)], [V(-3.2, 1.3, 15.5), V(-17, 2.6, 8), 38, V(-0.25, 0, -0.1)],
-    [V(47.5, 3.2, 20), V(20, 5, -10), 40, V(0, 0.05, -0.8)], [V(-3, 1.2, -30), V(-9, 5, -12), 44, V(0.2, 0.1, 0.45)], [V(18, 26, 44), V(-4, 2, 4), 44, V(-0.7, -0.1, 0)],
+  const { G } = m, P = G.player, body = P.actor.group; P.frozen = true; G.sky.running = false; G.sky.free = false; G.sky.setHour(18.05, true); G.sky.set('clear', true); m.stand('mags'); m.stand('vin', 'vin', 'phone');
+  const shots = [       // where she is (last number: 1 when she is in the picture), and the camera: from, to, angle, drift
+    [[-6.12, 22.05, 0.42, 1], V(-4.4, 1.5, 24.2), V(-9.4, 1.72, 19.6), 38, V(0.05, 0, -0.03)], [[-70, -139, 0, 0], V(-88, 5, -176), V(-60, 14, -140), 48, V(0.9, 0.1, 0.3)],
+    [[-3, 20, 0, 0], V(6.5, 2.1, 38), V(0, 7, 0), 42, V(-0.35, 0.05, -0.5)], [[1, -214, 0, 0], V(4, 3, -196), V(-2, 12, -262), 50, V(-0.1, 0.05, -0.7)],
+    [[-3.2, 12, 0, 0], V(-3.2, 1.3, 15.5), V(-17, 2.6, 8), 38, V(-0.25, 0, -0.1)], [[-60, -139, 0, 0], V(-52, 3.2, -133), V(-140, 14, -143), 44, V(-0.5, 0.04, 0.02)],
+    [[-13, -318, 0, 0], V(-19.5, 1.5, -341.5), V(-6, 2.7, -330), 44, V(0.12, 0.02, -0.14)], [[18, 10, 0, 0], V(70, 62, 70), V(4, 6, -120), 46, V(-1.6, -0.3, -1.2)],
   ];
-  for (let i = 0; ; i = (i + 1) % shots.length) { const [from, to, fov, drift] = shots[i]; G.camera.free(from, to, fov, drift); yield* m.fade(1); yield* m.wait(9); yield* m.fade(0); }
+  for (let i = 0; ; i = (i + 1) % shots.length) { const [[x, z, yaw, own], from, to, fov, drift] = shots[i]; P.teleport({ x, z, yaw }); body.visible = !!own; G.camera.free(from, to, fov, drift); yield* m.fade(1); yield* m.wait(9); yield* m.fade(0); body.visible = true; }
 }
 
 // ================================================================ chapter 1
@@ -435,7 +437,7 @@ const wreckage = (m) => {
 };
 // Six o'clock: the jet goes without waiting for anybody.
 function* tooLate(m) {
-  const { G } = m, P = G.player; m.hush(); m.goal(''); m.bossOf = null; G.hud.boss(null); m.noMark(); P.frozen = true; P.shield = 30; yield* m.fade(0); G.air.leave(); shot(m, [-32, 1.8, -338.5], [-66, 9, -351], 40, [-0.4, 0.5, 0]); m.fadeTo = 1; yield* m.wait(4.4); m.fail("Six o'clock. The jet went up without looking back.", 'He got away'); for (;;) yield;
+  const { G } = m, P = G.player; m.hush(); m.goal(''); m.bossOf = null; G.hud.boss(null); m.noMark(); P.frozen = true; P.shield = 30; yield* m.fade(0); G.air.leave(); shot(m, [-131, 2.6, -367], [-60, 9, -351], 42); const eye = G.camera.shot.to; m.watch(() => { eye.copy(G.air.jet.position); }); m.fadeTo = 1; yield* m.wait(4.4); m.fail("Six o'clock. The jet went up without looking back.", 'He got away'); for (;;) yield;
 }
 // Rourke comes for him, with two cars.
 function* taken(m, vin) {

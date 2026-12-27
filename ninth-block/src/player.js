@@ -17,7 +17,7 @@ export class Player {
   }
 
   reset() {
-    this.actor.reset(); this.arms.reset(); this.vy = 0; this.hp = P.hp; this.stamina = P.stamina; this.lastHurt = -99; this.lastRun = -99; this.dead = false; this.car = null; this.grounded = true; this.coyote = 0; this.buffer = 0; this.sprinting = false; this.aiming = false;
+    this.actor.reset(); this.actor.group.visible = true; this.arms.reset(); this.vy = 0; this.hp = P.hp; this.stamina = P.stamina; this.lastHurt = -99; this.lastRun = -99; this.dead = false; this.car = null; this.grounded = true; this.coyote = 0; this.buffer = 0; this.sprinting = false; this.aiming = false;
     this.speed = 0; this.viewY = 0; this.shield = P.spawnShield; this.frozen = false; this.tired = false; this.gone = false; this.entering = null; this.auto = null; this.hurtDir = 0; this.hurtFlash = 0; this.god = false; this.surface = 'concrete'; this.over = null;
     this.actor.onStep = (run, left) => this.step_(run, left);
   }

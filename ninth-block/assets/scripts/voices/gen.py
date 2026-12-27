@@ -4,7 +4,7 @@ import json, os, re, subprocess, sys, time, hashlib, numpy as np
 from kokoro_onnx import Kokoro
 SR = 24000
 CAST = {   # who: voices and weights, speed, pitch, loudness, phone
-  'cal':     ({'am_michael': .6, 'am_onyx': .4}, .93, 1.0, 0, False),
+  'cal':     ({'af_heart': .8, 'af_sarah': .2}, .95, .965, 0, False),   # Lucia: warm and low, younger than Mags
   'mags':    ({'af_bella': .45, 'af_kore': .55}, .92, .935, 0, False),
   'vin':     ({'am_fenrir': .55, 'bm_george': .45}, .94, .93, 0, False),
   'vinp':    ({'am_fenrir': .55, 'bm_george': .45}, .94, .93, 0, True),
@@ -18,7 +18,8 @@ CAST = {   # who: voices and weights, speed, pitch, loudness, phone
   'pawn':    ({'am_santa': 1}, .97, 1.0, 0, False),
 }
 SAY = [(r'\bReyne\b', 'Rain'), (r'\bTunde', 'Toonday'), (r'\bRourke\b', 'Rork'), (r'^\.\.\.', ''), (r'\.\.\.\s*(?=[A-Z])', '. '), (r'\. \.', '.'), (r"(^|\s)'(?=[A-Z])", r'\1'), (r"([.!?])'(?=\s|$)", r'\1')]
-SPEED = {'Again. And breathe this time.': .9, 'So count.': .85, 'One.': .85, 'Two.': .85, 'No. No, no, no. Come on!': 1.15, 'Cal? Cal, wait!': 1.12, 'I paid for the flowers!': 1.05, "Dez. Dez, I didn't...": .9, 'Oh, Cal.': .85}
+SPEED = {'Again. And breathe this time.': .9, 'So count.': .85, 'One.': .85, 'Two.': .85, 'No. No, no, no. Come on!': 1.15, 'Lucia? Lucia, wait!': 1.12, 'I paid for the flowers!': 1.05, "Dez. Dez, I didn't...": .9, 'Oh, Lucia.': .85, 'Open the door! I pay you! I pay all of you!': 1.12, 'Mags. It\'s me. They\'re gone.': .9, '...I know, kid. Your other right.': .9}
+NAME = ('lˈuːʃə', 'luːsˈiːə')   # her name is said loo-SEE-a
 def ff(args, data=None): return subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', *args], input=data, stdout=subprocess.PIPE, check=True).stdout
 def trim(a, thr=.006, keep=.03):
     i = np.where(np.abs(a) > thr)[0]; k = int(keep * SR); return a[max(0, i[0] - k): i[-1] + k * 3] if len(i) else a
@@ -30,7 +31,7 @@ def main():
         said = said.strip(); sp *= SPEED.get(text, 1); key = hashlib.md5((who + said + repr(CAST[who]) + str(sp)).encode()).hexdigest()[:10]; raw = 'out/' + key + '.npy'
         if os.path.exists(raw): a = np.load(raw)
         else:
-            style = sum(k.get_voice_style(v) * w for v, w in mix.items()).astype(np.float32); a, sr = k.create(said, voice=style, speed=sp / pitch if pitch < 1 else sp, lang='en-gb' if 'bf_emma' in mix else 'en-us'); a = trim(np.asarray(a, np.float32)); np.save(raw, a)
+            style = sum(k.get_voice_style(v) * w for v, w in mix.items()).astype(np.float32); lang = 'en-gb' if 'bf_emma' in mix else 'en-us'; ph = k.tokenizer.phonemize(said, lang).replace(*NAME); a, sr = k.create(ph, voice=style, speed=sp / pitch if pitch < 1 else sp, lang=lang, is_phonemes=True); a = trim(np.asarray(a, np.float32)); np.save(raw, a)
         f = []
         if pitch != 1: f += ['asetrate=%d' % round(SR * pitch), 'aresample=%d' % SR]
         f += ['highpass=f=85', 'acompressor=threshold=-24dB:ratio=2.6:attack=6:release=140']

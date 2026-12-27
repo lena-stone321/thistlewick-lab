@@ -81,7 +81,7 @@ export class Ballistics {
       return h.car.isTarget ? { kill: false, head: false } : null;
     }
     if (h.what === 'target') { h.target.done = true; h.target.hit(at, dir); return { kill: true, head: false }; }
-    if (h.what === 'loose') { G.fx.impact(at, -dir.x, 0, -dir.z, h.loose.kind === 'cardbox' || h.loose.kind === 'cone' ? 'soft' : 'metal', dir); if (h.loose.kind !== 'hydrant' || h.loose.broken) G.world.knock(h.loose, dir.x * 2.2 * Math.min(2, dmg / 20), 1.4, dir.z * 2.2 * Math.min(2, dmg / 20)); else G.world.knock(h.loose, dir.x, 2, dir.z); return null; }
+    if (h.what === 'loose') { G.fx.impact(at, -dir.x, 0, -dir.z, h.loose.stuff || (h.loose.kind === 'cardbox' || h.loose.kind === 'cone' ? 'soft' : 'metal'), dir); if (h.loose.kind !== 'hydrant' || h.loose.broken) G.world.knock(h.loose, dir.x * 2.2 * Math.min(2, dmg / 20), 1.4, dir.z * 2.2 * Math.min(2, dmg / 20)); else G.world.knock(h.loose, dir.x, 2, dir.z); return null; }
     if (h.what === 'world') { G.fx.impact(at, h.hit.nx, h.hit.ny, h.hit.nz, h.hit.surf, dir); G.audio.play(IMPACT[h.hit.surf] || 'hit_stone', at, { gain: 0.55 }); }
     return null;
   }

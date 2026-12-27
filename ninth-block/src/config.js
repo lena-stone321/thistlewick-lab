@@ -78,6 +78,35 @@ export const WORLD = {
   },
 };
 
+// Poly Haven's street furniture: [what, x, north, turned by (0 faces south, 90 east), lifted by, lying down]
+export const STREET = {
+  far: 95,                                       // not drawn beyond this
+  loose: {                                       // like WORLD.loose
+    can: { r: 0.42, fly: 0.9, sound: 'tin', need: 2.2 }, rust: { r: 0.42, fly: 0.9, sound: 'tin', need: 2.2 }, barrel: { r: 0.34, fly: 0.7, sound: 'crash', need: 3 }, bag: { r: 0.3, fly: 0.8, sound: 'soft', need: 0.8, kick: true },
+    tyre: { r: 0.32, fly: 0.9, sound: 'soft', need: 1 }, jerry: { r: 0.2, fly: 1, sound: 'tin', need: 0.6, kick: true }, basket: { r: 0.24, fly: 1.1, sound: 'soft', need: 0.5, kick: true }, crate: { r: 0.42, fly: 0.9, sound: 'thud', need: 1.5 },
+    bench: { r: 0.55, fly: 0.55, sound: 'thud', need: 5 }, seats: { r: 0.8, fly: 0.7, sound: 'tin', need: 3 },
+  },
+  things: [
+    // the garage
+    ['cover', 9.3, 4.3, 90], ['tyre', 14.0, 5.35, 0, 0, 1], ['tyre', 14.03, 5.3, 40, 0.166, 1], ['tyre', 13.98, 5.37, 80, 0.332, 1], ['tyre', 13.35, 5.62, 72], ['barrel', 12.8, 5.5, 20], ['barrel', 12.2, 5.55, 130], ['jerry', 12.5, 5.0, 40],
+    // the diner, and the bus stop behind it
+    ['seats', -7.9, -25.0, 90], ['seats', -8.1, -28.4, 78], ['can', -9.6, -30.3, 90], ['rust', -23.4, -31.0, 0], ['bag', -22.5, -31.0, 20], ['bag', -21.95, -31.15, 130], ['basket', -20.9, -30.8, 8], ['basket', -20.92, -30.8, -6, 0.262], ['bench', -13.6, -31.0, 0], ['bench', -27.5, -25.5, -90],
+    // in front of the offices
+    ['bench', 8.1, 16.2, -90], ['can', 8.25, 14.4, -90], ['box1', 8.45, 8.3, -90],
+    // the fairground
+    ['picnic', -29.3, 117.3, 90], ['picnic', -18.2, 117.2, 80], ['can', -26.5, 124.5, 90], ['can', -17.4, 124.5, -90],
+    // the fuel station
+    ['barrel', -11.2, 156.5, 0], ['barrel', -11.2, 155.8, 60], ['barrel', -11.85, 156.15, 200], ['tyre', -11.3, 154.4, 10, 0, 1], ['tyre', -11.27, 154.42, 70, 0.166, 1], ['tyre', -11.32, 154.38, 33, 0.332, 1], ['jerry', -11.95, 155.3, 80], ['rust', -14.6, 163.9, 0], ['crate', -13.4, 164.0, 10],
+    // the cafe on the square
+    ['seats', 42.0, 162.5, 20], ['seats', 48.8, 162.6, -30], ['seats', 45.2, 166.2, 75], ['seats', 50.4, 167.3, 10], ['trough', 43.6, 159.95, 180], ['trough', 48.2, 159.95, 180], ['can', 51.0, 160.0, 180], ['planter', 33.4, 173.4, 90], ['planter', 33.4, 166.2, 90],
+    // the square south of the buses
+    ['bench', 6.2, 222.3, 180], ['bench', 8.4, 222.3, 180], ['can', 7.3, 222.4, 180], ['trough', 4.2, 222.5, 180], ['seats', 8.0, 214.0, 15], ['seats', 12.8, 213.2, -40], ['seats', 10.2, 210.0, 60], ['planter', 16.9, 222.5, 180], ['box2', 17.4, 216.5, -90],
+    ['bench', 6.0, 231.5, 0], ['bench', 8.4, 231.5, 0], ['can', 7.2, 231.6, 0], ['bench', 27.6, 231.2, 0], ['can', 29.0, 231.3, 0], ['bag', 29.75, 231.35, 40],
+    // the airfield
+    ['barrel', -12.3, 322.1, 0], ['barrel', -11.65, 322.2, 70], ['jerry', -12.0, 322.75, 30],
+  ],
+};
+
 export const NAV = { cell: 1, inflate: 0.42, roadCost: 5, crossingCost: 1.6, walkCost: 1, maxExpand: 9000 };
 
 // ---------------------------------------------------------------- time of day and weather

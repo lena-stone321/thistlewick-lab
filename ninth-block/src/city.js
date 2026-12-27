@@ -5,7 +5,7 @@ import { loadPack, points, turned } from './pack.js';
 import { meshesOf } from './assets.js';
 import { U, NOISE, WET, leaves, wetSurface } from './shaders.js';
 import { setCity, heightAt } from './physics.js';
-import { CITY as C, LAMPS } from './config.js';
+import { STREET, CITY as C, LAMPS } from './config.js';
 
 const M = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 // what a bullet or a shoe meets, by surface number
@@ -132,7 +132,9 @@ export class City {
       const a = x0 + boxes[k] * r, b = -(y0 + boxes[k + 1] * r), c = boxes[k + 4];
       G.physics.add(a, -3, b - boxes[k + 3] * r, a + boxes[k + 2] * r, tall[c], b, c === 1 ? 'none' : 'concrete');
     }
-    this.plant(pack.get('trees')); this.light(meta);
+    const green = [];                                   // something growing in the flower boxes
+    for (const [kind, x, n, turn = 0] of STREET.things) { const at = { planter: [-0.24, 0.24], trough: [-0.38, 0, 0.38] }[kind]; if (at) for (const d of at) { const a = turn * Math.PI / 180, g = heightAt(x, -n) + 0.3; green.push(x + Math.cos(a) * d, n + Math.sin(a) * d, g, g + 0.52, 0.26); } }
+    this.plant([...pack.get('trees'), ...green.map((v) => v * 50)]); this.light(meta);
     return this;
   }
 
