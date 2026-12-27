@@ -115,7 +115,7 @@ export class Player {
       this.pos.y = fl; this.vy = 0; this.grounded = true; a.air = false;
     } else if (this.grounded && below > BODY.stepUp) { this.grounded = false; this.vy = 0; }
     if (!this.grounded && this.vy < -1.5 && !this.dead) { a.air = true; if (!a.action || a.action.name === 'jump' && a.action.t > a.action.clip.dur * 0.9) a.act('fall', { hold: true, fade: 0.2 }); }
-    this.surface = fl > heightAt(this.pos.x, this.pos.z) + 0.05 ? 'metal' : surfaceAt(this.pos.x, this.pos.z) || (fl < 0.05 ? 'asphalt' : 'concrete');
+    this.surface = G.room.inside ? 'wood' : fl > heightAt(this.pos.x, this.pos.z) + 0.05 ? 'metal' : surfaceAt(this.pos.x, this.pos.z) || (fl < 0.05 ? 'asphalt' : 'concrete');
     this.bounds();
 
     // --- facing and body language
@@ -144,7 +144,7 @@ export class Player {
     const p = this.pos, ok = Number.isFinite(p.x + p.y + p.z) && p.y > BLOCK.fallLimit;
     if (!ok) { this.teleport(this.safe || this.G.world.marks.spawn); return; }
     if (bound(p)) this.vel.set(0, 0, 0);
-    if (this.grounded && this.G.time > (this.safeT || 0)) { this.safeT = this.G.time + 1; this.safe = { x: p.x, z: p.z, yaw: this.actor.yaw }; }
+    if (this.grounded && !this.G.room.inside && this.G.time > (this.safeT || 0)) { this.safeT = this.G.time + 1; this.safe = { x: p.x, z: p.z, yaw: this.actor.yaw }; }
   }
 
   // Aim the gun, not the camera, at whatever is under the crosshair.

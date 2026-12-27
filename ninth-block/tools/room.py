@@ -258,6 +258,8 @@ def look(path, at, to, lens=20):
 
 
 sc.view_settings.view_transform = 'Standard'
+if '--desk' in sys.argv:
+    sc.cycles.samples = 24; sc.cycles.use_denoising = True; modes(True, False); look('/tmp/t/desk.jpg', (-1.95, -0.05, 1.25), (-2.75, -0.15, 0.85), 34); sys.exit(0)
 if QUICK:
     sc.cycles.samples = 40; sc.cycles.use_denoising = True
     modes(True, False); look('/tmp/t/room0.jpg', (2.2, -2.2, 1.7), (-1.2, 1.2, 0.8)); look('/tmp/t/room1.jpg', (-1.6, -2.2, 1.6), (1.8, 1.0, 0.8)); look('/tmp/t/room2.jpg', (-0.6, 1.9, 1.7), (-0.4, -2.0, 0.7)); look('/tmp/t/room3.jpg', (-1.9, -0.15, 1.35), (-2.75, -0.1, 0.82), 32)

@@ -4,7 +4,7 @@ import { BLOCK, CAMERA, GUNS, HUD as H, LOOK, PLAYER, SPEAKERS } from './config.
 import { onOuterCorner } from './physics.js';
 
 const way = new THREE.Vector3(), $ = (s, root = document) => root.querySelector(s), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-const CONTROLS = [['W A S D', 'Walk, drive'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['C', 'Walk slowly'], ['Space', 'Jump, handbrake'], ['F', 'Get in or out of a car'], ['E', 'Talk, take, use'], ['1 2 3', 'Pistol, SMG, shotgun'], ['H', 'Put the gun away'], ['Right mouse', 'Aim'], ['Left mouse', 'Fire'], ['R', 'Reload'], ['G', 'Horn'], ['Q', 'Radio'], ['M', 'Map zoom'], ['F3', 'Frame statistics'], ['P or Esc', 'Pause']];
+const CONTROLS = [['W A S D', 'Walk, drive'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['C', 'Walk slowly'], ['Space', 'Jump, handbrake'], ['F', 'Get in or out of a car'], ['E', 'Talk, take, use'], ['1 2 3', 'Pistol, SMG, shotgun'], ['H', 'Put the gun away'], ['Right mouse', 'Aim'], ['Left mouse', 'Fire'], ['R', 'Reload'], ['G', 'Horn, searchlight'], ['Q', 'Radio'], ['Space, C', 'Helicopter up, down'], ['M', 'Map zoom'], ['F3', 'Frame statistics'], ['P or Esc', 'Pause']];
 
 export class Hud {
   constructor(G) {

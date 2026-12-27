@@ -1,6 +1,6 @@
 // Orbit camera with collision, aiming, recoil and shake, plus the car camera and the dialogue shots.
 import * as THREE from 'three';
-import { CAMERA as C, LAMPS, LOOK, RENDER } from './config.js';
+import { CAMERA as C, LAMPS, LOOK, RENDER, ROOM } from './config.js';
 
 const R = Math.PI / 180, lerp = (a, b, t) => a + (b - a) * t, ease = (r, dt) => 1 - Math.exp(-r * dt), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const f = new THREE.Vector3(), r = new THREE.Vector3(), pv = new THREE.Vector3(), o = new THREE.Vector3(), t = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
@@ -84,7 +84,7 @@ export class CameraRig {
     this.side += (side - this.side) * (side < this.side ? 1 : ease(8, dt));
     pv.addScaledVector(r, this.side);
     t.copy(f).negate();
-    const want = lerp(C.dist, C.aimDist, k), d = Math.max(C.minDist, this.sweep(pv, t, want, C.radius));
+    const want = lerp(G.room.inside ? ROOM.camera : C.dist, C.aimDist, k), d = Math.max(C.minDist, this.sweep(pv, t, want, C.radius));
     this.d = d < this.d ? lerp(this.d, d, d < want - 0.01 ? 1 : ease(C.zoomRate, dt)) : this.d + (d - this.d) * ease(C.zoomRate * 0.6, dt);
     cam.position.copy(pv).addScaledVector(t, this.d);
     cam.lookAt(o.copy(cam.position).add(f));

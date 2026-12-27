@@ -1,6 +1,6 @@
 // Time of day, weather, sun and moon, sky dome, fog and the reflection map that lights every surface.
 import * as THREE from 'three';
-import { CITY, DAY, WEATHER, RENDER } from './config.js';
+import { CITY, DAY, WEATHER, RENDER, ROOM } from './config.js';
 import { U, NOISE } from './shaders.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -161,7 +161,7 @@ export class Sky {
 
     // the shadow camera follows the player in whole texels, so shadow edges do not swim
     this.right.set(dir.z, 0, -dir.x).normalize(); this.up.crossVectors(dir, this.right);
-    const texel = 2 * RENDER.shadowHalf / RENDER.shadowSize, tx = Math.round(focus.dot(this.right) / texel) * texel, ty = Math.round(focus.dot(this.up) / texel) * texel, tz = focus.dot(dir);
+    const texel = 2 * (this.half || RENDER.shadowHalf) / RENDER.shadowSize, tx = Math.round(focus.dot(this.right) / texel) * texel, ty = Math.round(focus.dot(this.up) / texel) * texel, tz = focus.dot(dir);
     this.sun.target.position.copy(this.right).multiplyScalar(tx).addScaledVector(this.up, ty).addScaledVector(dir, tz);
     this.sun.position.copy(this.sun.target.position).addScaledVector(dir, RENDER.shadowDepth * 0.55);
 
@@ -171,11 +171,12 @@ export class Sky {
     this.hemi.color.copy(u.uHor.value).lerp(u.uZen.value, 0.5); this.hemi.groundColor.copy(u.uGnd.value); this.hemi.intensity = DAY.hemi * num('sky');
     this.light.copy(u.uHor.value).multiplyScalar(0.55).add(this.c1.copy(this.sun.color).multiplyScalar(this.sun.intensity * 0.16)).add(this.c1.setRGB(0.05, 0.043, 0.035).multiplyScalar(night));
     G.scene.environmentIntensity = DAY.ambient * num('sky') * lerp(1, 1.15, cloud);
+    const home = G.room && G.room.inside; if (home) { this.hemi.intensity = 0; G.scene.environmentIntensity = ROOM.env; }      // under a roof only the room itself shines on people
 
     U.uTime.value = G.time; U.uWet.value = this.wet; U.uRain.value = w.rain; U.uWind.value = 1 + w.rain * 1.8;
 
     this.envTimer -= dt;
-    if (this.envTimer <= 0 && (Math.abs(this.hour - this.envHour) > DAY.envHourStep || Math.abs(cloud - this.envCloud) > 0.04)) this.refreshEnv();
+    if (this.envTimer <= 0 && (Math.abs(this.hour - this.envHour) > DAY.envHourStep || Math.abs(cloud - this.envCloud) > 0.04)) this.refreshEnv(); if (home && this.envTimer <= 0) this.envHour = -99;
   }
 
   refreshEnv() {
@@ -183,7 +184,7 @@ export class Sky {
     this.envTimer = G.pace > 1 ? DAY.envLapse : DAY.envInterval; this.envHour = this.hour; this.envCloud = this.cur.cloud;
     this.u.uDisc.value = 0;
     const flash = this.u.uFlash.value; this.u.uFlash.value = 0;
-    const rt = this.pmrem.fromScene(this.envScene, 0, 0.1, 10);
+    const rt = this.pmrem.fromScene(G.room && G.room.inside ? G.room.env : this.envScene, 0, 0.05, 12);
     if (!this.target) {                                  // keep rendering into the same target: no new textures, no new shader variants
       this.target = rt;
       this.pmrem._allocateTargets = () => rt;

@@ -136,7 +136,7 @@ export class World {
     const sm = G.renderer.shadowMap, render = sm.render;   // the merged shadow casters only exist while the shadow map is drawn
     sm.render = (lights, scene, camera) => {
       const c = G.renderer.info.render, calls = c.calls, tris = c.triangles;
-      for (const p of this.proxies) p.visible = true;
+      for (const p of this.proxies) p.visible = !G.room.inside;
       render.call(sm, lights, scene, camera);
       if (lights.length) this.shadowCost = { calls: c.calls - calls, tris: c.triangles - tris };
       for (const p of this.proxies) p.visible = false;
@@ -308,7 +308,7 @@ export class World {
     if (this.lampTimer <= 0) {
       this.lampTimer = LAMPS.refresh;
       for (const l of this.lamps) l.d = (l.x - focus.x) ** 2 + (l.z - focus.z) ** 2;
-      const near = this.lamps.filter((l) => !!l.backup === dark > 0.5).sort((a, b) => a.d - b.d).slice(0, LAMPS.pool);
+      const near = G.room.inside ? G.room.lamps : this.lamps.filter((l) => !!l.backup === dark > 0.5).sort((a, b) => a.d - b.d).slice(0, LAMPS.pool);
       for (const p of this.pool) p.userData.keep = near.includes(p.userData.lamp);
       this.want = near.filter((l) => !this.pool.some((p) => p.userData.lamp === l));
       if (cut) for (const p of this.pool) { const u = p.userData; if (!u.keep) this.lightUp(p, this.want.shift()); u.w = 1; }
@@ -320,13 +320,13 @@ export class World {
         u.w -= dt / LAMPS.fade;
         if (u.w <= 0) { u.w = 0; this.lightUp(p, this.want.shift()); }
       } else u.w = Math.min(1, u.w + dt / LAMPS.fade);
-      p.intensity = u.lamp ? LAMPS.intensity * u.lamp.power * (u.lamp.backup ? dark : u.lamp.city ? G.sky.night : night) * u.w * u.lamp.on : 0;
+      p.intensity = u.lamp ? LAMPS.intensity * u.lamp.power * (u.lamp.room ? 1 : u.lamp.backup ? dark : u.lamp.city ? G.sky.night : night) * u.w * u.lamp.on : 0;
     }
     // In a close-up the farthest lamp steps in as a soft light on the face.
     const shot = G.camera.shot, face = shot && shot.face, k = this.pool.reduce((a, b) => (a.userData.key || (!b.userData.key && a.position.distanceToSquared(focus) > b.position.distanceToSquared(focus)) ? a : b));
     if (face && G.sky.night > 0.1) { k.userData.key = true; k.position.copy(face); k.color.set(LAMPS.keyColor); k.distance = LAMPS.keyDist; k.intensity = LAMPS.keyPower * G.sky.night; }
     else if (k.userData.key) { k.userData.key = false; k.distance = LAMPS.distance; this.lightUp(k); }
-    if (night > 0.05 || dark > 0.05) {
+    if ((night > 0.05 || dark > 0.05) && !G.room.inside) {
       const eye = G.camera.cam.position;
       for (const l of this.lamps) {
         const k = (l.backup ? dark : l.city ? G.sky.night : night) * l.on; if (k < 0.01) continue;

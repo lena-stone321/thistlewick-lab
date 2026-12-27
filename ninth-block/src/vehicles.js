@@ -37,7 +37,7 @@ export class Car {
 
   clear() {
     this.yaw = 0; this.speed = 0; this.side = 0; this.vel.set(0, 0, 0); this.steer = 0; this.spin = 0; this.roll = this.rollV = this.pitch = this.pitchV = this.heave = this.heaveV = 0; this.hp = this.maxHp = this.spec.hp; this.driver = null; this.ai = null; this.throttle = 0; this.turn = 0; this.hand = false;
-    this.braking = false; this.burn = 0; this.wreck = false; this.rpm = 0; this.gear = 1; this.skid = 0; this.skidX = null; this.home = null; this.isTarget = false; this.siren = false; this.away = false; this.still = false; this.keep = false; this.bulletScale = C.bulletDamage; this.crashScale = 1; this.locked = false; this.hornT = 0; this.gp = this.gr = 0; this.idle = 0; this.crashT = 0; this.tag = null; this.shade = 1; this.frozen = false; this.lights = true; this.lastHit = null; this.yawRate = 0;
+    this.braking = false; this.burn = 0; this.wreck = false; this.rpm = 0; this.gear = 1; this.skid = 0; this.skidX = null; this.home = null; this.isTarget = false; this.siren = false; this.away = false; this.still = false; this.keep = false; this.bulletScale = C.bulletDamage; this.crashScale = 1; this.locked = false; this.hornT = 0; this.gp = this.gr = 0; this.idle = 0; this.crashT = 0; this.tag = null; this.shade = 1; this.frozen = false; this.lights = true; this.parkLights = this.blue = false; this.lastHit = null; this.yawRate = 0;
   }
 
   get alive() { return !this.wreck; }
@@ -213,7 +213,7 @@ export class Vehicles {
   // --- people and cars
   nearest(pos, range) {
     let best = null, bd = range;
-    for (const c of this.list) { if (c.wreck || c.locked || c.away || c.high || c.burn > 0 || Math.abs(c.speed) > 4) continue; const s = Math.sin(c.yaw), k = Math.cos(c.yaw), dx = pos.x - c.pos.x, dz = pos.z - c.pos.z, lx = Math.max(0, Math.abs(dx * k - dz * s) - c.dims.wid / 2), lz = Math.max(0, Math.abs(dx * s + dz * k) - c.dims.len / 2), d = Math.hypot(lx, lz); if (d < bd) { bd = d; best = c; } }
+    for (const c of this.list) { if (c.wreck || c.locked || c.away || c.high || c.burn > 0 || Math.abs(c.speed) > 4 || Math.abs(pos.y - c.pos.y) > 3) continue; const s = Math.sin(c.yaw), k = Math.cos(c.yaw), dx = pos.x - c.pos.x, dz = pos.z - c.pos.z, lx = Math.max(0, Math.abs(dx * k - dz * s) - c.dims.wid / 2), lz = Math.max(0, Math.abs(dx * s + dz * k) - c.dims.len / 2), d = Math.hypot(lx, lz); if (d < bd) { bd = d; best = c; } }
     return best;
   }
 
@@ -309,7 +309,7 @@ export class Vehicles {
   crash(c, v, x, z, nx, nz, who) {
     const { G } = this; if (v < 1.2) return;
     if (c.crashT <= 0) { G.audio.play(v > 7 ? 'crash' : 'bump', c.pos, { gain: Math.min(1.2, 0.25 + v * 0.07) }); c.crashT = 0.22; if (v > 3) G.fx.sparks({ x, y: c.pos.y + 0.5, z }, nx, 0.3, nz, Math.min(18, Math.round(v * 1.5)), 6); }
-    if (v > C.crashSpeed && !(c.driver === 'ai' && !c.ai.chase && !who)) c.damage((v - C.crashSpeed) * C.crashDamage * c.crashScale, null, true);
+    if (v > C.crashSpeed && !(c.driver === 'ai' && !(c.ai && c.ai.chase) && !who)) c.damage((v - C.crashSpeed) * C.crashDamage * c.crashScale, null, true);
     c.rollV += (nx * Math.cos(c.yaw) - nz * Math.sin(c.yaw)) * v * 0.06; c.pitchV += (nx * Math.sin(c.yaw) + nz * Math.cos(c.yaw)) * v * 0.05; c.heaveV += v * 0.02;
     if (c.driver && c.driver.isPlayer) { G.camera.shake(Math.min(0.8, v * 0.05)); if (v > 11) c.driver.hurt((v - 11) * 2.4, null, null, 'torso'); }
   }
@@ -345,11 +345,12 @@ export class Vehicles {
       A.check = 0.12; A.gap = 99; const reach = A.chase ? 9 : 5 + v * 1.25;
       const test = (x, z, r, sameDir) => { for (let q = 2; q < reach + c.dims.len / 2; q += 1.5) { const p = path[(A.i + Math.round(q)) % n]; if ((p.x - x) ** 2 + (p.z - z) ** 2 < r * r) { const g = q - c.dims.len / 2 - (sameDir || 0); if (g < A.gap) A.gap = g; return; } } };
       for (const o of this.list) { if (o === c || o.away || o.high) continue; const d = (o.pos.x - c.pos.x) ** 2 + (o.pos.z - c.pos.z) ** 2; if (d > 700) continue; for (const z of rings(o.dims)) test(o.pos.x + Math.sin(o.yaw) * z, o.pos.z + Math.cos(o.yaw) * z, 1.75, 0.9); }
-      if (!A.chase) for (const b of G.people) { if (b.dead || b.gone || b.car) continue; if ((b.pos.x - c.pos.x) ** 2 + (b.pos.z - c.pos.z) ** 2 < 600) test(b.pos.x, b.pos.z, 1.7, 0.7); }
+      if (!A.chase || A.careful) for (const b of G.people) { if (b.dead || b.gone || b.car) continue; if ((b.pos.x - c.pos.x) ** 2 + (b.pos.z - c.pos.z) ** 2 < 600) test(b.pos.x, b.pos.z, 1.7, 0.7); }
     }
     if (A.gap < 99) goal = Math.min(goal, Math.max(0, (A.gap - 1.4) * 1.15));
     if (!A.chase) goal = Math.min(goal, this.yield(c, A, path, n, v));
     if (goal < 0.4 && !A.chase) { A.wait += dt; if (A.wait > C.hornTime && c.hornT <= 0 && G.rng.chance(0.4)) { c.hornT = 5; if (c.pos.distanceTo(G.focus) < 40) G.audio.play('horn', c.pos, { gain: 0.5, rate: 0.9 + G.rng.next() * 0.25 }); } } else if (goal > 1 && v < 0.35 && !A.chase) A.wait += dt; else A.wait = Math.max(0, A.wait - dt * 2);
+    if (A.chase) { A.stuck = v < 0.8 && goal > 2 ? (A.stuck || 0) + dt : 0; if (A.stuck > 1.3) { A.stuck = 0; A.back = 1.2; } if (A.back > 0) { A.back -= dt; c.throttle = -1; c.turn = clamp(-want * 2, -1, 1); return; } }      // nose against a wall: back up and turn
     const err = goal - v; c.throttle = goal < 0.3 && v < 0.6 ? 0 : clamp(err * (err < 0 ? 0.45 : 0.6), -1, 1); if (goal < 0.3 && v < 0.6) { c.vel.multiplyScalar(0.8); c.braking = true; }
   }
 
@@ -399,7 +400,7 @@ export class Vehicles {
 
   // ---------------------------------------------------------------- drawing
   drawVan(c) {
-    const D = c.dims, b = this.vans, cam = this.G.camera.cam, lod = c.pos.distanceTo(cam.position) * cam.fov / RENDER.fov > FLEET.wheelFar ? 1 : 0, lit = !!D.bus && !!c.driver && !c.wreck && this.G.sky.night > 0.1;
+    const D = c.dims, b = this.vans, cam = this.G.camera.cam, lod = c.pos.distanceTo(cam.position) * cam.fov / RENDER.fov > FLEET.wheelFar ? 1 : 0, lit = !!D.bus && (!!c.driver || c.parkLights) && !c.wreck && this.G.sky.night > 0.1;
     if (lit !== c.lit) { c.lit = lit; this.tint(c); }
     if (c.still && lod === c.wheelLod) return;
     W.compose(c.pos, Q.setFromEuler(E.set(c.gp, c.yaw, c.gr, 'YXZ')), ONE); L.compose(V.set(0, c.heave * 0.3 - (c.wreck ? 0.07 : 0), 0), Q.setFromEuler(E.set(c.pitch, 0, c.roll * 1.25, 'YXZ')), ONE); M.multiplyMatrices(W, L); b.setMatrixAt(c.ids.body, M);
@@ -409,7 +410,7 @@ export class Vehicles {
       E.set(sx > 0 ? c.spin : -c.spin, (i < 2 && D.axles.length > 1 ? c.steer : 0) + (sx > 0 ? 0 : Math.PI), 0, 'YXZ'); const k = lod ? D.r : D.r / s.r;
       L.compose(P.set(sx * axle[1], D.r - (c.wreck ? 0.05 : 0), axle[0]), Q.setFromEuler(E), V.set(lod ? s.w : k, k, k)); L.premultiply(W); b.setMatrixAt(id, L);
     }
-    c.wheelLod = lod; c.still = !c.driver && !c.wreck && Math.abs(c.vel.x) + Math.abs(c.vel.z) < 0.02 && Math.abs(c.rollV) + Math.abs(c.pitchV) + Math.abs(c.heaveV) < 0.002 && Math.abs(c.heave) + Math.abs(c.roll) + Math.abs(c.pitch) < 0.002;
+    c.wheelLod = lod; c.still = !c.driver && !c.wreck && !c.parkLights && Math.abs(c.vel.x) + Math.abs(c.vel.z) < 0.02 && Math.abs(c.rollV) + Math.abs(c.pitchV) + Math.abs(c.heaveV) < 0.002 && Math.abs(c.heave) + Math.abs(c.roll) + Math.abs(c.pitch) < 0.002;
   }
 
   draw(c, dt) {
@@ -432,15 +433,15 @@ export class Vehicles {
     for (const c of this.list) {
       if (c.away || c.air) continue;
       this.draw(c, dt); const D = c.dims; if (c.still) { c.rpm = 0; continue; } c.forward(f);
-      const on = c.driver && c.lights && !c.wreck, dx = cam.x - c.pos.x, dz = cam.z - c.pos.z, dl = Math.hypot(dx, dz) || 1, facing = (dx * f.x + dz * f.z) / dl;
+      const on = (c.driver || c.parkLights) && c.lights && !c.wreck, dx = cam.x - c.pos.x, dz = cam.z - c.pos.z, dl = Math.hypot(dx, dz) || 1, facing = (dx * f.x + dz * f.z) / dl;
       if (on && night > 0.1) {
         const k = night * clamp((facing + 0.15) * 1.1, 0, 1); if (k > 0.02) for (const sx of [1, -1]) { c.local(sx * D.head[0], D.head[1], D.head[2] + 0.04, o); const near = clamp(o.distanceTo(G.camera.cam.position) / 9, 0.34, 1); fx.glow(o.x, o.y, o.z, (0.85 + k * 0.7) * near, 1.7 * k * near, 1.55 * k * near, 1.25 * k * near); }   // no blinding halo when the camera stands right in front
-        if (!(c.driver.isPlayer)) { c.local(0, 0, D.len / 2 + 3.4, o); fx.flat(o.x, heightAt(o.x, o.z) + 0.035, o.z, 7.5, 0.30 * night, 0.27 * night, 0.21 * night); }
+        if (!(c.driver && c.driver.isPlayer)) { c.local(0, 0, D.len / 2 + 3.4, o); fx.flat(o.x, heightAt(o.x, o.z) + 0.035, o.z, 7.5, 0.30 * night, 0.27 * night, 0.21 * night); }
       }
-      if (c.driver && !c.wreck) {
+      if ((c.driver || c.parkLights) && !c.wreck) {
         const b = c.braking ? 1 : 0, k = (night * 0.35 + b * (0.9 - night * 0.2)) * clamp(-facing * 1.2 + 0.25, 0, 1); if (k > 0.03) for (const sx of [1, -1]) { c.local(sx * D.tail[0], D.tail[1], D.tail[2] - 0.04, o); fx.glow(o.x, o.y, o.z, 0.5 + 0.4 * k, 2.2 * k, 0.13 * k, 0.08 * k); }
       }
-      if (c.siren && D.beacon && !c.wreck) this.flash(c, D.beacon, o, night);
+      if ((c.siren || c.blue) && D.beacon && !c.wreck) this.flash(c, D.beacon, o, night);
       const h = c.hp / c.maxHp;
       if (!c.wreck && h < C.smokeAt && dl < 60) { c.local(D.hood[0], D.hood[1], D.hood[2], o); if (c.burn > 0) fx.fire(o.x, o.y, o.z, 1.2, dt); else if (G.rng.chance(dt * (4 + 12 * (1 - h / C.smokeAt)))) fx.smoke(o.x, o.y, o.z, c.vel.x * 0.3, 1.2, c.vel.z * 0.3, 1.3, 0.25, 1.1, 0.32, 0.26); }
       if (c.wreck && dl < 60) { c.idleFire = (c.idleFire || 14) - dt; if (c.idleFire > 0) { c.local(D.hood[0], D.hood[1] - 0.2, D.hood[2], o); fx.fire(o.x, o.y, o.z, Math.min(0.9, c.idleFire / 6), dt); } } else c.idleFire = 14;

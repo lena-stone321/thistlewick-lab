@@ -264,7 +264,7 @@ export class Effects {
     const { G } = this, d = this.data, L = G.sky.light, rain = U_RAIN(G);
     this.light3.value.set(L.r, L.g, L.b); this.fog.value = G.scene.fog.density;
     this.lightT = Math.max(0, this.lightT - dt); this.light.intensity = this.lightT > 0 ? this.lightI * (this.lightT / this.lightMax) : 0;
-    if (rain > 0.05) this.rainSplash(dt, rain);
+    if (rain > 0.05 && !G.room.inside) this.rainSplash(dt, rain);
     let o = this.glows * STRIDE;
     for (const p of this.p) {
       if (p.life <= 0) continue;
@@ -286,7 +286,7 @@ export class Effects {
     this.buf.clearUpdateRanges(); this.buf.addUpdateRange(0, o); this.buf.needsUpdate = true;
     this.used = n; this.glows = 0;
     this.decals.geometry.instanceCount = this.nd; this.contact();
-    this.rain.visible = rain > 0.03; this.rainU.uAmount.value = rain; this.rainU.uClock.value = G.time % 600; this.rainU.uCam2.value.copy(cam.position);
+    this.rain.visible = rain > 0.03 && !G.room.inside; this.rainU.uAmount.value = rain; this.rainU.uClock.value = G.time % 600; this.rainU.uCam2.value.copy(cam.position);
   }
 
   // one patch under every car and under everybody's feet
@@ -295,9 +295,9 @@ export class Effects {
     const add = (x, y, z, yaw, w, l, k, box) => { if (n >= FX.contacts || k < 0.02) return; const o = n++ * 4; P[o] = x; P[o + 1] = y; P[o + 2] = z; P[o + 3] = yaw; B[o] = w; B[o + 1] = l; B[o + 2] = k; B[o + 3] = box; };
     for (const c of G.cars.list) { if (c.pos.x > 250) continue; const g = heightAt(c.pos.x, c.pos.z); add(c.pos.x, g + 0.022, c.pos.z, c.yaw, c.dims.wid / 2 + 0.3, c.dims.len / 2 + 0.26, FX.contactCar * Math.max(0, 1 - Math.max(0, c.pos.y - g) * 1.4), 1); }
     for (const b of G.people) {
-      if (b.gone || b.car || !b.actor.group.visible) continue; let x = b.pos.x, z = b.pos.z, r = 0.44, k = FX.contactBody; const g = heightAt(x, z); k *= Math.max(0, 1 - Math.max(0, b.pos.y - g) * 1.6);
+      if (b.gone || b.car || !b.actor.group.visible) continue; let x = b.pos.x, z = b.pos.z, r = 0.44, k = FX.contactBody; const g = b.pos.y > 30 && G.room.inside ? b.pos.y : heightAt(x, z); k *= Math.max(0, 1 - Math.max(0, b.pos.y - g) * 1.6);
       if (b.dead) { b.actor.bone('chest', v2); x = v2.x; z = v2.z; r = 0.85; k = FX.contactBody * 0.8; }
-      add(x, heightAt(x, z) + 0.024, z, 0, r, r, k, 0);
+      add(x, g + 0.024, z, 0, r, r, k, 0);
     }
     this.contacts.geometry.instanceCount = n; this.contacts.visible = n > 0;
     for (const a of [this.cPos, this.cBox]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true; }

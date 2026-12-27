@@ -57,7 +57,7 @@ export class Missions {
   // Player death: let the fall play out, then show the message.
   died() { this.deadT = C.deathDelay; this.queue = []; this.line = null; this.G.hud.subtitle(null); this.G.audio.setMood(null); }
 
-  lost() { if (this.active) this.fail(this.G.rng.pick(C.deathLines), 'Cal is down'); else this.respawn(); }
+  lost() { if (this.active) this.fail(this.G.rng.pick(C.deathLines), 'Lucia is down'); else this.respawn(); }
   fail(reason, title = 'Not like this') { if (this.stopped) return; this.stopped = true; this.queue = []; this.line = null; this.G.hud.subtitle(null); this.G.hud.note(null); this.G.hud.prompt(''); this.G.fail(title, reason); }
 
   // ---------------------------------------------------------------- stages
@@ -73,7 +73,7 @@ export class Missions {
   // Put the whole block into the state a stage expects. Used for a new chapter and after a failure.
   place(S, ch) {
     const { G } = this, P = G.player, arms = this.save && this.save.arms;
-    G.events.clear(); G.fx.reset(); G.shots.reset(); G.camera.reset(); G.world.reset(); G.pickups.reset(); P.reset(); G.cars.reset(); G.air.reset(); G.npc.reset(); G.hud.reset(); this.clearBottles(); G.grey = 0; G.boost = 1; G.fade = 0; this.fadeTo = 1; G.audio.setMood(null);
+    G.events.clear(); G.fx.reset(); G.shots.reset(); G.camera.reset(); G.world.reset(); G.pickups.reset(); P.reset(); G.cars.reset(); G.air.reset(); G.room.reset(); G.npc.reset(); G.hud.reset(); this.clearBottles(); G.grey = 0; G.boost = 1; G.fade = 0; this.fadeTo = 1; G.audio.setMood(null); P.actor.mask(false); G.room.taken = this.i > 0 || this.n > 1;
     G.sky.setHour(S.hour, true); G.sky.set(S.weather, true);
     if (arms) P.arms.restore(arms);
     this.kit(S);
@@ -142,16 +142,16 @@ export class Missions {
   // Somebody walks to a mark, turns the right way and takes up a pose.
   send(c, to, pace = 1.4, base = 'idle') { c.actor.play('idle'); if (!c.go(to.x, to.z, pace)) { c.path = [{ x: to.x, z: to.z }]; c.pi = 0; c.pace = pace; } c.onArrive = () => { c.onArrive = null; if (to.yaw !== undefined) c.face = to.yaw; c.actor.play(base); }; return c; }
 
-  // Cal walks to a spot by himself. back: he steps backwards and keeps facing the same way.
+  // Lucia walks to a spot by herself. back: she steps backwards and keeps facing the same way.
   *walkTo(x, z, pace = PLAYER.walk, back) {
     const P = this.G.player, A = P.auto = { x, z, pace, back, left: Math.hypot(x - P.pos.x, z - P.pos.z) }; let t = A.left / pace + 1.4; P.arms.hold = 0;
     while (A.left > 0.06 && t > 0 && P.auto === A) { yield; t -= this.dt; } P.auto = null; return A.left < 0.35;
   }
 
-  // Cal turns on the spot.
+  // Lucia turns on the spot.
   *turnTo(yaw, rate = 5) { const a = this.G.player.actor; for (let t = 1.3; t > 0; t -= this.dt) { const d = wrap(yaw - a.yaw); if (Math.abs(d) < 0.02) break; a.yaw = wrap(a.yaw + Math.sign(d) * Math.min(Math.abs(d), rate * this.dt)); yield; } }
 
-  // Before a conversation Cal steps up to a natural distance, or back from too close, on his own feet.
+  // Before a conversation Lucia steps up to a natural distance, or back from too close, on her own feet.
   *stepUp(npc, o = {}) {
     const { G } = this, P = G.player, dx = P.pos.x - npc.pos.x, dz = P.pos.z - npc.pos.z, d = Math.hypot(dx, dz) || 1, want = o.gap || C.talkGap; npc.stop(); npc.turnTo(P.pos.x, P.pos.z);
     if (Math.abs(d - want) > (o.gap ? 0.12 : C.talkSlack)) yield* this.walkTo(npc.pos.x + dx / d * want, npc.pos.z + dz / d * want, o.pace || PLAYER.walk, d < want);
@@ -159,7 +159,7 @@ export class Missions {
   }
 
   // --- places to be
-  point(at, r = C.markerRadius, y) { const m = this.at(at); this.mark = { x: m.x, z: m.z, r, y: y === undefined ? undefined : y, of: m.isObject3D || m.pos ? m : null }; return this.mark; }
+  point(at, r = C.markerRadius, y) { const m = this.at(at); this.mark = { x: m.x, z: m.z, r, y: y === undefined && m.y > 30 ? m.y : y, of: m.isObject3D || m.pos ? m : null }; return this.mark; }
   follow(thing, r = 0) { this.mark = { x: thing.pos.x, z: thing.pos.z, r, thing }; return this.mark; }
   noMark() { this.mark = null; }
 
@@ -216,7 +216,7 @@ export class Missions {
 
   // A conversation in cuts. lines: [who, text, {hold, shot, act}] or a function to run between lines.
   *talk(npc, lines, o = {}) {
-    const { G } = this, P = G.player, name = npc.name; this.hush(); P.frozen = true; const gun = P.arms.next && P.arms.next !== 'none' ? P.arms.next : P.arms.kind; if (gun && !o.armed) P.arms.select(null); G.npc.clearOut(npc.pos.x, npc.pos.z, C.sceneRoom); yield* this.stepUp(npc, o); this.faceOff(npc, o); if (o.me && P.actor.base !== o.me) { P.actor.play(o.me); P.actor.prevW = 0; } const cast = o.cast || {}; let last = null, other = npc; for (const k of Object.keys(cast)) if (cast[k] !== npc) { cast[k].stop(); cast[k].turnTo(P.pos.x, P.pos.z); cast[k].actor.lookAt = P.pos.clone().setY(P.pos.y + 1.6); }
+    const { G } = this, P = G.player, name = npc.name; this.hush(); P.frozen = true; P.actor.mask(false); const gun = P.arms.next && P.arms.next !== 'none' ? P.arms.next : P.arms.kind; if (gun && !o.armed) P.arms.select(null); G.npc.clearOut(npc.pos.x, npc.pos.z, C.sceneRoom); yield* this.stepUp(npc, o); this.faceOff(npc, o); if (o.me && P.actor.base !== o.me) { P.actor.play(o.me); P.actor.prevW = 0; } const cast = o.cast || {}; let last = null, other = npc; for (const k of Object.keys(cast)) if (cast[k] !== npc) { cast[k].stop(); cast[k].turnTo(P.pos.x, P.pos.z); cast[k].actor.lookAt = P.pos.clone().setY(P.pos.y + 1.6); }
     for (const l of lines) {
       if (typeof l === 'function') { const r = l(this); if (r && r.next) yield* r; last = null; continue; }
       const [who, text, x = {}] = l, sp = who === 'cal' ? P.actor : (cast[who] || npc).actor, li = who === 'cal' ? (cast[x.to] || other).actor : P.actor; if (who !== 'cal') other = cast[who] || npc;
@@ -228,7 +228,7 @@ export class Missions {
     P.actor.play('idle'); npc.actor.play(o.end || o.base || 'idle'); P.actor.lookAt = null; npc.actor.lookAt = null; for (const k of Object.keys(cast)) { cast[k].actor.lookAt = null; cast[k].actor.play('idle'); } G.camera.release(); G.camera.yaw = P.actor.yaw; P.frozen = false; G.npc.keep = null; if (gun && !o.armed && !o.disarm) P.arms.select(gun);
   }
 
-  // Two people looking at each other. Nobody is moved here: stepUp has already walked Cal to where he should be.
+  // Two people looking at each other. Nobody is moved here: stepUp has already walked Lucia to where she should be.
   faceOff(npc, o = {}) {
     const { G } = this, P = G.player;
     P.vel.set(0, 0, 0); P.actor.vel.set(0, 0, 0); npc.stop(); npc.vel.set(0, 0, 0); npc.turnTo(P.pos.x, P.pos.z); npc.face += o.turn || 0; npc.actor.yaw = npc.face; P.actor.yaw = Math.atan2(npc.pos.x - P.pos.x, npc.pos.z - P.pos.z); P.actor.place(); npc.actor.place();
@@ -241,8 +241,8 @@ export class Missions {
   get bottlesLeft() { return this.G.shots.targets.filter((t) => !t.done).length; }
 
   // --- fights
-  *fight(list, o = {}) {                               // wait until everyone in a group is down
-    const { G } = this; let left = -1; while (true) { const n = list.filter((t) => !t.dead && !t.gone && !t.passive).length; if (n !== left) { left = n; if (o.goal) this.goal(o.goal(n)); } if (!n) break; yield; }
+  *fight(list, o = {}) {                               // wait until everyone in a group is down. more: how many are still on their way
+    const { G } = this; let left = -1; G.player.actor.mask(true); while (true) { const n = list.filter((t) => !t.dead && !t.gone && !t.passive).length + (o.more ? o.more() : 0); if (n !== left) { left = n; if (o.goal) this.goal(o.goal(n)); } if (!n) break; yield; }
   }
 
   // ---------------------------------------------------------------- once a frame: prompts, markers, bars

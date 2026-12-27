@@ -145,7 +145,7 @@ export const BODY = {
 };
 export const PLAYER = {
   hp: 100, armor: 0,
-  cannotDie: true, minHp: 20,                    // Cal can be hurt but never killed: health stops at minHp. Set cannotDie to false to play with the risk.
+  cannotDie: true, minHp: 20,                    // Lucia can be hurt but never killed: health stops at minHp. Set cannotDie to false to play with the risk.
   walk: 1.55, run: 3.9, sprint: 6.5, aimMove: 1.9, accel: 26, airAccel: 6, friction: 13,
   jumpSpeed: 5.0, gravity: 15.5, coyote: 0.10, jumpBuffer: 0.12, hardLanding: 9.5, fallDamage: 11,
   stamina: 100, sprintCost: 15, jumpCost: 7, staminaRegen: 17, staminaDelay: 0.8, sprintMin: 14,
@@ -278,9 +278,20 @@ export const AIR = {
   heli: { speed: 33, back: 11, fast: 44, turn: 1.15, climb: 9, sink: 8, ceiling: 130, radius: 2.3, spoolUp: 3.4, spoolDown: 6, water: -6.2, blades: 0.16 },
 };
 
+// ---------------------------------------------------------------- Eli's room over the garage
+// Its own axes: x east, y north, z up, from the middle of the floor. It hangs high above the garage and is only there while somebody is in it.
+export const ROOM = {
+  at: [17.2, 60, 4], wall: 0.4, enter: [-1.3, -1.05], outside: [11.9, 6.1, -1.5708],     // where you stand after coming in, and after going out (in the game's axes)
+  door: [12.3, 6.1], sun: 0.9, lamp: 0.95, lift: [3.2, 0.9], bulb: 0.05, tube: 0.016, glow: 0.5, env: 1.35,      // how bright the painted light and the light on people are
+  shadowHalf: 4.6, camera: 2.35, screen: [0.50, 0.385, -0.06, 0.02, 0.015, 0.07],                // the picture on the television: width, height, moved by, turned
+  spots: { door: [-1.45, -2.05], desk: [-2.3, -0.12], guitar: [-2.35, 1.95], console: [-0.62, 0.9], posters: [2.5, -0.5], wardrobe: [1.05, 1.95], bed: [2.2, -1.1], dart: [1.72, -2.1] },
+};
+
 // ---------------------------------------------------------------- pedestrians and enemies
 export const PEDS = {
-  count: 11, speed: [1.05, 1.55], panicSpeed: 4.6, hp: 45, idleChance: 0.34, idleTime: [5, 14], calmTime: 13,
+  count: 13, town: 64, survey: 640, recentre: 22, lead: 30, north: 293,       // in the city: half the size of the map around the player, cells measured per step, and how far north people stroll
+  leash: 60, closest: 17, popFrom: 70, farAway: 96, moveEvery: 0.22,
+  speed: [1.05, 1.55], panicSpeed: 4.6, hp: 45, idleChance: 0.34, idleTime: [5, 14], calmTime: 13,
   cowerChance: 0.35, respawnDist: 34, respawnDelay: 5, personal: 0.75, heights: [0.92, 1.05], greetDist: 2.4, yards: [[5.5, 31.5, 9, 32]],
   tops: [0x8a9099, 0x3e5166, 0x7b3f35, 0x51604a, 0xc2b8a3, 0x2f3238, 0x8c6f9a, 0xb08a48, 0x466a72, 0xb9626a],
   legs: [0x3a4252, 0x57524a, 0x2b2c31, 0x6d6656, 0x46566e], skins: [0xdba58c, 0xc38a6a, 0x8f6047, 0x6a4431, 0xe3b9a3, 0x4e3326],
@@ -301,12 +312,12 @@ export const PICKUPS = {
 export const MISSION = {
   markerRadius: 1.35, driveRadius: 5.5, markerColor: 0xffc64a, stopSpeed: 2.2, typeRate: 46, lineHold: 0.4, fadeTime: 0.9, cardTime: 2.6,
   rangeTime: 50, callTime: 45, raceTime: 60, chaseTime: 150, magsHp: 160, magsRest: 40, vinStop: 0.22, choiceDelay: 0.8,
-  limpSpeed: 11.5, limpCorner: 9, limpTime: 45, dawnTime: 42, nightTime: 14, lapsePace: 4, talkSlack: 0.45, hourDrift: 0.02, standWalk: 7, sceneRoom: 5,
-  vinBullets: 0.34, vinCrash: 2.0, heroBullets: 0.18, vinCorner: 10.5, vinSlow: 11.5, vinFar: 42, guardEvery: [2.6, 4.6], guardShots: 5, guardGap: 0.11, guardRange: 34, guardSpread: 4.2, guardDamage: 0.85,
+  chaseSpeed: 19, limpSpeed: 13.5, limpCorner: 8.5, limpTime: 70, dawnTime: 42, nightTime: 14, lapsePace: 4, talkSlack: 0.45, hourDrift: 0.02, standWalk: 7, sceneRoom: 5,
+  vinBullets: 0.34, vinCrash: 2.0, heroBullets: 0.18, vinCorner: 10.5, vinSlow: 12.5, vinFar: 46, guardEvery: [2.6, 4.6], guardShots: 5, guardGap: 0.11, guardRange: 34, guardSpread: 4.2, guardDamage: 0.85,
   darkBoost: 2.05, waveGap: 4.5, mercyDelay: 3, mercyAgain: 12,
   readRate: 18, lineMin: 1.25, voiceTail: 0.38, wordGap: 0.8, noteTime: 5, talkGap: 1.7, ringHeight: 1.0, deathDelay: 1.5,
   bottles: 5, bottleMid: 0.13, bottleRadius: 0.12,
-  deathLines: ['Mags already buried one of you this week.', 'He would have hated that.', 'Six years, for this?', 'Get up, Cal.'],
+  deathLines: ['Mags already buried one of you this week.', 'He would have hated that.', 'Six years, for this?', 'Get up, Lucia.'],
 };
 
 export const AUDIO = {
@@ -323,7 +334,7 @@ export const AUDIO = {
 export const HUD = { mapRadii: [46, 85, 170], mapSize: 200, mapPixels: 6, mapRate: 0.033, senseRange: 26, wayFrom: 6, wayBox: [-0.93, 0.93, -0.46, 0.80], toastTime: 3.2, damageTime: 0.9 };
 // who can speak: the name on screen, its colour, and whether the line is heard over a phone
 export const SPEAKERS = {
-  cal: { name: 'Cal', color: '#f3f0ea' }, mags: { name: 'Mags', color: '#ffb87a' }, vin: { name: 'Vin', color: '#ff7f6b' }, rourke: { name: 'Rourke', color: '#8fc7ff' }, dez: { name: 'Dez', color: '#c6e08a' }, tolly: { name: 'Tolly', color: '#c6e08a' },
+  cal: { name: 'Lucia', color: '#f3f0ea' }, mags: { name: 'Mags', color: '#ffb87a' }, vin: { name: 'Vin', color: '#ff7f6b' }, rourke: { name: 'Rourke', color: '#8fc7ff' }, dez: { name: 'Dez', color: '#c6e08a' }, tolly: { name: 'Tolly', color: '#c6e08a' },
   thug: { name: 'Gunman', color: '#e0a08a' }, pawn: { name: 'Pawnbroker', color: '#d8c79a' }, vinp: { name: 'Vin, on the phone', color: '#ff7f6b', style: 'phone' }, rourkep: { name: 'Voice on the payphone', color: '#8fc7ff', style: 'phone' }, rourkec: { name: 'Rourke, on the phone', color: '#8fc7ff', style: 'phone' }, eli: { name: 'Eli, voice note', color: '#9fe8d2', style: 'phone' },
 };
 export const DEBUG = { teleports: false };

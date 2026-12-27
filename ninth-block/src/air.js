@@ -92,7 +92,11 @@ export class Air {
   // Follow somebody from above and light them up. who has pos and vel. o: up, back, side.
   chase(who, o = {}) { const c = this.heli; c.follow = who ? { who, up: 22, back: 15, side: 9, yaw: who.yaw || 0, look: 0, roof: 0, ...o } : null; c.light = !!who; if (o.at) { c.pos.set(o.at[0], o.at[1], -o.at[2]); c.rev = 1; c.vy = 0; c.vel.set(0, 0, 0); c.aim.copy(who.pos); c.yaw = Math.atan2(who.pos.x - c.pos.x, who.pos.z - c.pos.z); } }
 
+  // It has seen enough: the light goes out and it flies away over the roofs.
+  depart() { const c = this.heli, s = Math.sin(c.yaw), k = Math.cos(c.yaw), at = new THREE.Vector3(c.pos.x + s * 700, 0, c.pos.z + k * 700); this.chase({ pos: at, vel: new THREE.Vector3() }, { up: 70, back: 0, side: 0, gone: true }); c.light = false; }
+
   step(c, dt, first) {
+    if (c.follow && c.follow.gone && c.pos.distanceTo(this.G.camera.cam.position) > A.view * 1.2) { c.follow = null; c.away = true; return; }
     const { G } = this, H = A.heli, I = G.input, me = !!c.driver && c.driver.isPlayer, ok = me && G.state === 'play' && !c.driver.frozen; let fwd = 0, turn = 0, lift = 0;
     if (ok) { fwd = I.axis('back', 'forward'); turn = I.axis('right', 'left'); lift = (I.down('jump') ? 1 : 0) - (I.down('walk') || I.down('sprint') ? 1 : 0); if (first && I.hit('horn')) c.light = !c.light; }
     if (!me && !c.follow && c.landed && c.rev <= 0) { c.speed = 0; return; }
@@ -135,6 +139,7 @@ export class Air {
     const g = this.body, near = c.pos.distanceTo(eye) < A.view * 1.3; g.visible = near && !c.away; g.position.copy(c.pos); g.position.y += c.rev > 0.8 && !c.landed ? Math.sin(G.time * 1.7) * 0.12 : 0; g.rotation.set(c.tilt, c.yaw, c.lean);
     this.spin = (this.spin || 0) + c.rev * c.rev * 31 * dt; this.rotor.rotation.y = this.spin % 6.2832; this.tail.rotation.x = (this.spin * 4.3) % 6.2832; const blur = smooth(0.45, 0.9, c.rev); this.disc.material.opacity = blur * 0.16; this.disc2.material.opacity = blur * 0.22; this.disc.visible = this.disc2.visible = blur > 0; this.rotor.castShadow = c.rev < 0.4;
     const d = c.pos.distanceTo(eye); this.noise.rotor = c.away ? 0 : smooth(0.05, 0.6, c.rev) / (1 + (d / 34) ** 1.7); this.noise.rate = 0.35 + 0.65 * c.rev; this.noise.side = clamp((-Math.cos(G.camera.yaw) * (c.pos.x - eye.x) + Math.sin(G.camera.yaw) * (c.pos.z - eye.z)) / Math.max(12, d), -1, 1);
+    if (!c.driver) c.locked = !!G.missions && G.missions.active;      // during the story it stays on its pad
     if (!g.visible) { this.beam.visible = false; this.lamp.power = 0; this.lamp.x = 9999; return; } g.updateMatrixWorld();
     if (c.rev > 0.1) { const t = G.time, k = 0.5 + 0.5 * night, at = (x, y, z) => V.set(x, y, z).applyMatrix4(g.matrixWorld); at(1.5, 1.5, 1.6); fx.glow(V.x, V.y, V.z, 0.8 * k, 2.4, 0.1, 0.1); at(-1.5, 1.5, 1.6); fx.glow(V.x, V.y, V.z, 0.8 * k, 0.1, 1.8, 0.3); if (t % 1 < 0.09) { at(0, 3.2, -6.6); fx.glow(V.x, V.y, V.z, 1.9 * k, 3.2, 0.25, 0.15); } if ((t + 0.4) % 1.4 < 0.06) { at(0, 0.7, -1); fx.glow(V.x, V.y, V.z, 2 * k, 3, 3, 3.2); } }
     // dust under the blades
