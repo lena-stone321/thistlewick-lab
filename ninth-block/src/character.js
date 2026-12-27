@@ -252,7 +252,7 @@ export class Actor {
     rig.fk(this.pose, this.h, this.q, this.p, extra);
 
     // --- jaw
-    const want = this.talk && this.mouth >= 0 ? this.mouth * B.jawOpen * 1.2 : this.talk ? (0.25 + 0.75 * Math.abs(Math.sin(this.G.time * B.jawRate) * Math.sin(this.G.time * 5.3 + 1))) * B.jawOpen : 0; this.jaw += (want - this.jaw) * (1 - Math.exp(-22 * dt));
+    const open = B.jawOpen * this.figure.jaw, want = this.talk && this.mouth >= 0 ? this.mouth * open * 1.2 : this.talk ? (0.25 + 0.75 * Math.abs(Math.sin(this.G.time * B.jawRate) * Math.sin(this.G.time * 5.3 + 1))) * open : 0; this.jaw += (want - this.jaw) * (1 - Math.exp(-22 * dt));
     if (this.jaw > 0.05) { const v = [0, 0, 0]; turn(v, 0, this.q, I.head * 4, 0, 0, 0); this.preBone(I.jaw, axis(this.headAxis(I.head), this.jaw * Math.PI / 180)); }
 
     if (this.gun) this.holdGun(dt, yawOff, pit, sm);

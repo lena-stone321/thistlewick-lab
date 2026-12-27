@@ -141,7 +141,7 @@ export const BODY = {
   detailFar: 11,                                 // beyond this many metres the lighter body from Blender is drawn
   hipTurn: 1.2,                                  // how far the hips turn away from the chest when walking sideways
   strideGain: 0.11, strideMax: 0.30,             // sprinting lengthens the stride instead of only speeding the legs up
-  shadowDist: 30, corpseTime: 34, jawOpen: 7.5, jawRate: 13, lookMax: 62,
+  shadowDist: 30, corpseTime: 34, jawOpen: 7.5, jawPlayer: 0.6, jawRate: 13, lookMax: 62,
 };
 export const PLAYER = {
   hp: 100, armor: 0,

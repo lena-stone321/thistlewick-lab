@@ -40,7 +40,7 @@ export class Room {
     for (const b of m.boxes) solid(...b, 'wood');
     // the game he left on pause
     const c = this.canvas = document.createElement('canvas'); c.width = 160; c.height = 120; const t = this.screenTex = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter;
-    const s = this.screen = new THREE.Mesh(new THREE.PlaneGeometry(R.screen[0], R.screen[1]), new THREE.MeshBasicMaterial({ map: t, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false })); s.position.set(m.tv[0] + R.screen[2], m.tv[2] + R.screen[3], -m.tv[1] + R.screen[4]); s.rotation.set(-0.05, R.screen[5], 0); s.renderOrder = 7; g.add(s); this.paint(true);
+    const s = this.screen = new THREE.Mesh(new THREE.PlaneGeometry(R.screen[0], R.screen[1]), new THREE.MeshBasicMaterial({ map: t, fog: false, toneMapped: false })); s.position.set(m.tv[0] + R.screen[2], m.tv[2] + R.screen[3], -m.tv[1] + R.screen[4]); s.rotation.set(-0.05, R.screen[5], 0); s.renderOrder = 7; g.add(s); this.paint(true);
     const light = (p, color, power) => { const k = new THREE.Color(color), q = Math.max(k.r, k.g, k.b), l = { x: X + p[0], y: Y + p[2], z: Z - p[1], flicker: 0, on: 1, color, power, r: k.r / q, g: k.g / q, b: k.b / q, halo: 0, ground: 0, room: true, moving: true }; this.lamps.push(l); return l; };
     this.bulb = light([m.lamp[0], m.lamp[1], m.lamp[2] - 0.1], 0xffb469, 0); this.tube = light([m.tv[0], m.tv[1] - 0.35, m.tv[2]], 0x7fb0ff, 0); this.meta = m; this.reset();
   }
@@ -74,7 +74,7 @@ export class Room {
   update(dt) {
     if (!this.inside) return; const { G } = this, S = G.sky, n = S.night, k = 1 / Math.max(0.2, S.exposure * G.boost), on = clamp((n - 0.1) * 4), sun = R.sun * (1 - n) * lerp(1, 0.42, S.cur.cloud * S.cur.cloud) * k, moon = 0.018 * n * k, T = G.time;
     this.uDay.value.set(sun + moon * 0.7, sun + moon * 0.85, sun + moon * 1.3); const beat = 1 + 0.03 * Math.sin(T * 9.1) * Math.sin(T * 3.7); this.uLamp.value.setScalar(R.lamp * on * k * beat); this.uLift.value = lerp(R.lift[0], R.lift[1], on);
-    this.bulb.power = R.bulb * on * k; this.tube.power = R.tube * on * k * beat; this.screen.material.color.setScalar((0.32 + 0.75 * on) * k * beat);
+    this.bulb.power = R.bulb * on * k; this.tube.power = R.tube * on * k * beat; this.screen.material.color.setScalar((0.55 + 0.5 * on) * k * beat);
     const blink = T % 1.4 < 0.9; if (blink !== this.blink) { this.blink = blink; this.paint(blink); }
     if (on > 0.02) { const l = this.bulb, s = R.glow * on * k; G.fx.glow(l.x, l.y + 0.08, l.z, 0.62, s, s * 0.74, s * 0.42); }
   }

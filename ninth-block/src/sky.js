@@ -183,7 +183,7 @@ export class Sky {
     const { G } = this;
     this.envTimer = G.pace > 1 ? DAY.envLapse : DAY.envInterval; this.envHour = this.hour; this.envCloud = this.cur.cloud;
     this.u.uDisc.value = 0;
-    const flash = this.u.uFlash.value; this.u.uFlash.value = 0;
+    const flash = this.u.uFlash.value, R = G.renderer; this.u.uFlash.value = 0; if (this.target) { const was = R.getRenderTarget(); R.setRenderTarget(this.target); R.clearDepth(); R.setRenderTarget(was); }      // the room leaves its depth behind, and the sky would lie behind it
     const rt = this.pmrem.fromScene(G.room && G.room.inside ? G.room.env : this.envScene, 0, 0.05, 12);
     if (!this.target) {                                  // keep rendering into the same target: no new textures, no new shader variants
       this.target = rt;

@@ -337,7 +337,7 @@ function crew(m, late) {
 // ================================================================ chapter 4
 // Vin's men come three times: some on foot round the corners, the rest in a van along a line. true: that one goes for Mags.
 const WAVES = [
-  { foot: [['pistol', -9.6, 0.5]], van: [['pistol'], ['smg']], line: [[-1.9, -47], [-1.9, 3.5]] },
+  { foot: [['pistol', -9.6, 0.5]], van: [['pistol'], ['smg']], line: [[0.5, -47], [0.5, -17, 6], [-1.9, -8, 4], [-1.9, 3.5]] },
   { foot: [['pistol', -9.2, 28, true], ['shotgun', 4.2, 3.5]], van: [['pistol'], ['smg', true]], line: [[-40.1, 35], [-37.6, 22, 5], [-37.4, 12.5]] },
   { foot: [['smg', 5.6, 17.4], ['pistol', -28.5, 27.5, true]], van: [['smg'], ['shotgun'], ['pistol', true]], line: [[35, 40.1], [6, 40.1, 5], [-6.8, 37.5]] },
 ];
@@ -440,10 +440,10 @@ function* tooLate(m) {
 // Rourke comes for him, with two cars.
 function* taken(m, vin) {
   const { G } = m, a = G.cars.fetch('police', { x: -9, z: -288.6, yaw: -Math.PI / 2 }, 0), b = G.cars.fetch('police', { x: -1, z: -288.6, yaw: -Math.PI / 2 }, 0); for (const c of [a, b]) { c.driver = 'ai'; c.locked = c.god = c.siren = c.blue = true; }
-  const run = [rails(m, a, lane([[-9, -288.6], [-32.8, -288.6, 7], [-32.8, -322.4, 6], [-22.8, -322.4]]), 15, 0), rails(m, b, lane([[-1, -288.6], [-36, -288.6, 7], [-36, -318.5]]), 15, 0)]; shot(m, [-14.6, 1.25, -326.6], [-27, 1.1, -319.5], 46, [0.03, 0.01, 0]);
+  const run = [rails(m, a, lane([[-9, -288.6], [-32.8, -288.6, 7], [-32.8, -322.4, 6], [-22.8, -322.4]]), 15, 0), rails(m, b, lane([[-1, -288.6], [-36, -288.6, 7], [-36, -318.5]]), 15, 0)]; shot(m, [-23.5, 1.5, -331.5], [-33.6, 1.2, -313], 42, [0.05, 0.01, 0]);
   while (run.length) { for (const r of run.slice()) if (r.next().done) run.splice(run.indexOf(r), 1); yield; } for (const c of [a, b]) { c.siren = false; c.driver = null; c.parkLights = true; }
-  const cop = yield* alight(m, 'rourke', a, 1), d = b.doorPoint(-1, V(0, 0, 0)), pol = G.npc.bring('police', d.x, d.z, 1.5); m.send(pol, { x: -13.1, z: -328.2, yaw: 1.2 }, 2.6); m.send(cop, { x: -12.9, z: -326.0, yaw: 2.2 }, 1.7); shot(m, [-16.2, 1.5, -323.0], [-12.0, 1.15, -327.2], 40, [0.03, 0.01, -0.02]);
-  for (let t = 7; t > 0 && cop.path; t -= m.dt) yield; yield* m.wait(0.5); G.camera.front(cop.actor, 1, 1.7); yield* m.say('rourke', 'Vincent Sorrel. Watch your head.', 0.7); shot(m, [-9.0, 1.7, -322.4], [-13.4, 1.2, -326.6], 42, [0.05, 0.01, -0.03]); yield* m.wait(2.2);
+  const cop = yield* alight(m, 'rourke', a, 1), d = b.doorPoint(-1, V(0, 0, 0)), pol = G.npc.bring('police', d.x, d.z, 1.5); m.send(pol, { x: -13.1, z: -328.2, yaw: 1.2 }, 2.6); m.send(cop, { x: -12.9, z: -326.0, yaw: 2.2 }, 1.7); shot(m, [-7.6, 1.5, -323.2], [-15.6, 1.15, -326.2], 42, [-0.05, 0.01, -0.02]);
+  for (let t = 7; t > 0 && cop.path; t -= m.dt) yield; yield* m.wait(0.5); G.camera.front(cop.actor, 1, 1.7); yield* m.say('rourke', 'Vincent Sorrel. Watch your head.', 0.7); shot(m, [-9.0, 1.7, -322.4], [-13.4, 1.2, -326.6], 38, [0.05, 0.01, -0.03]); yield* m.wait(2.2);
 }
 
 // The way home after it is over. The sun comes up on the way, and Mags walks out to meet her.
@@ -495,7 +495,7 @@ const ch5 = {
           shot(m, [-6.3, 1.2, -31.5], [-2.9, 0.95, -25], 40, [0.02, 0.02, -0.05]); yield* climbIn(m, G.npc.bring('vin', -5.4, -21.6, 0.3), v, 1); yield* m.wait(0.3);
         } else { G.npc.cast.vin.remove(); G.npc.refresh(); }
         // away he goes, and the helicopter comes over the roofs
-        thin(m, 0); v.keep = true; v.isTarget = true; v.bulletScale = C.vinBullets; v.crashScale = C.vinCrash; G.audio.play('start', v.pos, { gain: 1 }); G.air.chase(v, { at: [-20, 32, 78], up: 21, back: 14, side: 8 }); drive(v, lead, C.chaseSpeed, C.vinCorner); guide(m, v);
+        thin(m, 0); v.keep = true; v.isTarget = true; v.bulletScale = C.vinBullets; v.crashScale = C.vinCrash; G.audio.play('start', v.pos, { gain: 1 }); G.air.chase(v, { at: [3, 31, 122], up: 21, back: 14, side: 8 }); drive(v, lead, C.chaseSpeed, C.vinCorner); guide(m, v);
         if (!again) { shot(m, [1.7, 0.95, -19.5], [-1.2, 6.2, -52], 48, [0, 0.02, -0.1]); yield* m.wait(2.7); G.camera.release(); G.camera.yaw = hero.yaw; P.frozen = false; G.npc.keep = null; }
         const guard = { pos: v.pos, vel: v.vel, car: v, team: 'gang', isPlayer: false, name: 'guard' }, gun = V(0, 0, 0), dir = V(0, 0, 0), stop = v.maxHp * C.vinStop; let done = false, late = false, next = 5, left = 0, gap = 0, half = false; G.audio.setMood('chase');
         m.bossOf = () => (done ? null : ["Vin's sedan", Math.max(0, (v.hp - stop) / (v.maxHp - stop))]); m.follow(v); m.countdown(C.chaseTime, () => { late = true; });
@@ -513,8 +513,8 @@ const ch5 = {
         for (let t = C.limpTime; t > 0 && v.ai.i < road.turn; t -= m.dt) { v.ai.cruise = far(P, v) > 40 ? C.limpSpeed * 0.65 : C.limpSpeed; yield; }
         // beside the jet: the pilot sees the light on him, and shuts the door
         P.frozen = true; P.shield = 30; m.noMark(); m.goal(''); m.hush(); if (v.ai.i < road.turn) { G.cars.park(v, { x: -30, z: -307, yaw: Math.PI }); v.vel.set(0, 0, -7); } const pilot = G.npc.bring('pilot', -10.7, -327.5, 0, 'wait'); pilot.actor.lookAt = v.pos;
-        shot(m, [-8.8, 1.35, -323.6], [v.pos.x, 0.95, v.pos.z], 46); const eye = G.camera.shot.to; yield* rails(m, v, lane(DOCK), Math.max(7, Math.min(v.speed, C.limpCorner + 2)), 0, (c) => eye.set(c.pos.x, 0.95, c.pos.z)); v.driver = null; v.parkLights = true; v.pitchV += 1.1; G.audio.play('bump', v.pos, { gain: 0.8 }); yield* m.wait(0.8);
-        shot(m, [-14.9, 1.4, -323.4], [-10.6, 1.75, -329.4], 40, [0.02, 0.01, -0.03]); pilot.actor.lookAt = null; m.send(pilot, { x: -10.75, z: -328.9 }, 2.6); G.audio.setMood(null); yield* m.wait(0.75); shot(m, [-13.8, 1.35, -323.2], [-17.3, 1.0, -326.4], 38, [0.02, 0, -0.02]); pilot.remove(); G.npc.refresh(); G.audio.play('room_door', { x: -10.7, y: 2, z: -330 }, { gain: 1.2, rate: 0.7, delay: 0.5 });
+        shot(m, [-35.2, 1.25, -331], [v.pos.x, 0.95, v.pos.z], 44); const eye = G.camera.shot.to; yield* rails(m, v, lane(DOCK), Math.max(7, Math.min(v.speed, C.limpCorner + 2)), 0, (c) => eye.set(c.pos.x, 0.95, c.pos.z)); v.driver = null; v.parkLights = true; v.pitchV += 1.1; G.audio.play('bump', v.pos, { gain: 0.8 }); yield* m.wait(0.8);
+        shot(m, [-14.9, 1.4, -323.4], [-10.6, 1.75, -329.4], 40, [0.02, 0.01, -0.03]); pilot.actor.lookAt = null; G.audio.setMood(null); yield* m.wait(0.5); m.send(pilot, { x: -10.75, z: -328.95 }, 2.6); yield* m.wait(0.85); shot(m, [-13.8, 1.35, -323.2], [-17.3, 1.0, -326.4], 38, [0.02, 0, -0.02]); pilot.remove(); G.npc.refresh(); G.audio.play('room_door', { x: -10.7, y: 2, z: -330 }, { gain: 1.2, rate: 0.7, delay: 0.5 });
         const vin = yield* alight(m, 'vin', v, 1); G.air.open(false); m.send(vin, { ...JET.out, yaw: Math.PI }, 1.9); shot(m, [-14.7, 1.5, -323.9], [-11.0, 1.8, -329.0], 40, [0.03, 0, -0.03]); for (let t = 5; t > 0 && vin.path; t -= m.dt) yield; yield* m.wait(0.3); G.audio.play('thud', vin.pos, { gain: 0.9 }); G.audio.play('thud', vin.pos, { gain: 0.8, delay: 0.3 }); yield* m.say('vin', 'Open the door! I pay you! I pay all of you!', 0.5); G.air.engines = 0;
         letGo(m); m.goal('Go to him'); yield* m.reach(JET.stand, { r: 1.2, onFoot: true }); m.goal('');
       },
@@ -523,7 +523,7 @@ const ch5 = {
       at: { ...JET.stand, yaw: 2.62 }, hour: 5.95, weather: 'cloudy', kit: { pistol: 45 },
       *run(m) {
         const { G } = m, P = G.player, vin = m.fresh ? wreckage(m) : G.npc.cast.vin, light = G.air.heli.follow, hero = G.cars.hero; thin(m, 0); steam(m, G.cars.vin); if (P.car !== hero) G.cars.renew(hero, JET.hero); if (light) Object.assign(light, { who: vin, up: 34, back: 24, side: 12 }); G.audio.setMood('sad'); const gun = P.arms.own.pistol.has ? 'pistol' : P.arms.own.smg.has ? 'smg' : 'shotgun'; hold(m, Math.atan2(vin.pos.x - P.pos.x, vin.pos.z - P.pos.z)); draw(m, gun); P.aimPoint = V(vin.pos.x, 1.4, vin.pos.z);
-        shot(m, [-15.4, 0.85, -321.7], [-11.6, 1.45, -327.6], 40, [-0.04, 0.02, -0.03]); yield* m.wait(2.8); vin.face = Math.atan2(P.pos.x - vin.pos.x, P.pos.z - vin.pos.z); yield* m.wait(1.4); P.frozen = false;
+        shot(m, [-16.6, 1.2, -320.2], [-11.7, 1.4, -327.8], 38, [-0.05, 0.02, -0.03]); yield* m.wait(2.8); vin.face = Math.atan2(P.pos.x - vin.pos.x, P.pos.z - vin.pos.z); yield* m.wait(1.4); P.frozen = false;
         yield* m.talk(vin, [
           ['vin', '...Well. You always could drive.', { front: 1.9 }], ['vin', "Go on, then. I'd want it to be you."], ['cal', 'He was twenty-three.', { front: 1.7, hold: 0.5 }],
           ['vin', 'I told him to give me the book. I counted to three, Lucia. Nobody ever makes me get to three.', { front: 1.7 }], ['vin', 'So count.', { front: 1.35, hold: 0.9 }],

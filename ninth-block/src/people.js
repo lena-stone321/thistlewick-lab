@@ -17,7 +17,7 @@ export async function loadPeople(base, anisotropy, progress) {
     const mat = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughnessMap: r, metalnessMap: r, metalness: 1, roughness: 1, normalMap: normal ? picture(url + '_n.webp') : null }); mat.name = 'person';
     // hair and lashes are flat strips with see-through pictures
     const hairMat = mat.clone(); hairMat.normalMap = null; hairMat.alphaTest = 0.42; hairMat.alphaToCoverage = true; hairMat.side = hairMat.shadowSide = THREE.DoubleSide;
-    figures[name] = { name, rig: rig.person(info), near: geo('near'), far: geo('far'), hair: geo('hair'), farHair: geo('farhair'), band: geo('band'), mat, hairMat, detail: name === PLAYER ? BODY.detailFar * 1.7 : info.close ? BODY.detailFar * 1.4 : BODY.detailFar };
+    figures[name] = { name, rig: rig.person(info), near: geo('near'), far: geo('far'), hair: geo('hair'), farHair: geo('farhair'), band: geo('band'), mat, hairMat, jaw: name === PLAYER ? BODY.jawPlayer : 1, detail: name === PLAYER ? BODY.detailFar * 1.7 : info.close ? BODY.detailFar * 1.4 : BODY.detailFar };
   };
   for (const k of ['close', 'plain']) rough[k] = picture(base + 'people/' + k + '_r.png');
   add(PLAYER, own, own.meta, base + PLAYER, picture(base + PLAYER + '_r.png'), false);
