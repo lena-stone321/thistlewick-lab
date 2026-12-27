@@ -29,7 +29,7 @@ export class Hud {
   reset() { for (const t of this.toasts) t.e.remove(); this.toasts = []; for (const h of this.hurts) h.e.remove(); this.hurts = []; this.goal(''); this.prompt(''); this.subtitle(null); this.note(null); this.choose(null); this.timer(null); this.boss(null); this.words(''); this.e.card.className = ''; this.cardT = 0; this.zoom = 0; }
 
   // ---------------------------------------------------------------- pieces other systems call
-  toast(text) { if (!text) return; const e = el('p', '', text); this.e.toasts.append(e); this.toasts.push({ e, t: H.toastTime }); if (this.toasts.length > 4) this.toasts.shift().e.remove(); }
+  toast(text, time = H.toastTime) { if (!text) return; const e = el('p', '', text); this.e.toasts.append(e); this.toasts.push({ e, t: time }); if (this.toasts.length > 4) this.toasts.shift().e.remove(); }
   hitMarker(kill, head) { this.hitT = GUNS.hitMarker * (kill ? 1.6 : 1); this.e.hit.className = (kill ? 'kill' : '') + (head ? ' head' : ''); }
   damageFrom(yaw) { const e = el('i'); this.e.hurt.append(e); this.hurts.push({ e, yaw, t: H.damageTime }); if (this.hurts.length > 6) this.hurts.shift().e.remove(); }
   goal(text, label = 'Objective') { this.set('goal', label + '|' + text, () => { this.e.goal.className = text ? 'on' : ''; if (text) { $('small', this.e.goal).textContent = label; $('p', this.e.goal).textContent = text; } }); }

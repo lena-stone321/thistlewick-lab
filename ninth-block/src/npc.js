@@ -210,7 +210,7 @@ class Ped extends Person {
     } else if (this.state === 'cower' && this.scared <= 0) { a.play('idle'); this.next(); }
     else if (this.state === 'panic' && !this.path) { if (this.scared <= 0) this.next(); else this.flee(G.focus); }
     if (this.state !== 'panic' && this.state !== 'cower') for (const c of G.cars.list) {     // jump out of the way of a car bearing down
-      if (Math.abs(c.speed) < 7) continue; const dx = this.pos.x - c.pos.x, dz = this.pos.z - c.pos.z, d = Math.hypot(dx, dz); if (d > 14) continue; const s = Math.hypot(c.vel.x, c.vel.z), t = (dx * c.vel.x + dz * c.vel.z) / (s * s), miss = Math.abs(dx * c.vel.z - dz * c.vel.x) / s;
+      if (Math.abs(c.speed) < 7 || c.high) continue; const dx = this.pos.x - c.pos.x, dz = this.pos.z - c.pos.z, d = Math.hypot(dx, dz); if (d > 14) continue; const s = Math.hypot(c.vel.x, c.vel.z), t = (dx * c.vel.x + dz * c.vel.z) / (s * s), miss = Math.abs(dx * c.vel.z - dz * c.vel.x) / s;
       if (t > 0 && t < 1.1 && miss < 1.6) { const side = Math.sign(dx * c.vel.z - dz * c.vel.x) || 1; this.push.set(c.vel.z / s * side * 5, 0, -c.vel.x / s * side * 5); this.scare(c.pos, true); break; }
     }
   }
@@ -219,7 +219,7 @@ class Ped extends Person {
     const t = this.path[this.pi], d = Math.hypot(t.x - this.pos.x, t.z - this.pos.z) || 1, ax = this.pos.x + (t.x - this.pos.x) / d * 1.1, az = this.pos.z + (t.z - this.pos.z) / d * 1.1;
     if (this.pos.y < 0.08 || heightAt(ax, az) > 0.05) return;
     if (this.G.cars.racing()) { this.slow = 0; return; }                               // nobody crosses in front of a car chase
-    for (const c of this.G.cars.list) { const s = Math.hypot(c.vel.x, c.vel.z); if (s < 1.5) continue; const dx = ax - c.pos.x, dz = az - c.pos.z, tt = (dx * c.vel.x + dz * c.vel.z) / (s * s); if (tt > -0.2 && tt < 2.4 && Math.hypot(dx, dz) < 24) { this.slow = 0; return; } }
+    for (const c of this.G.cars.list) { const s = Math.hypot(c.vel.x, c.vel.z); if (s < 1.5 || c.high) continue; const dx = ax - c.pos.x, dz = az - c.pos.z, tt = (dx * c.vel.x + dz * c.vel.z) / (s * s); if (tt > -0.2 && tt < 2.4 && Math.hypot(dx, dz) < 24) { this.slow = 0; return; } }
   }
 }
 

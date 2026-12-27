@@ -170,7 +170,7 @@ export class Player {
   }
 
   // Where the driver sits, in the world.
-  seat(c, side, out) { const s = CARS.seat; c.local(side * s[0], 0, c.dims.door[2] - s[2], out); out.y = c.pos.y + s[1] + (c.fleet ? 0.42 : 0); return out; }
+  seat(c, side, out) { const s = CARS.seat; c.local(side * (c.air ? 0.2 : s[0]), 0, c.air ? 2.6 : c.dims.door[2] - s[2], out); out.y = c.pos.y + s[1] + (c.air ? 0.9 : c.fleet ? 0.42 : 0); return out; }
 
   enterStep(dt) {
     const e = this.entering, c = e.car, a = this.actor, S = CARS.seatTime, ease = (k) => k * k * (3 - 2 * k), px = this.pos.x, pz = this.pos.z; e.t += dt;

@@ -16,6 +16,7 @@ import { Ballistics } from './weapons.js';
 import { CameraRig } from './camera.js';
 import { Player } from './player.js';
 import { Vehicles } from './vehicles.js';
+import { Air } from './air.js';
 import { Npcs } from './npc.js';
 import { Pickups } from './pickups.js';
 import { Sound } from './audio.js';
@@ -54,7 +55,7 @@ class Game {
       this.world = new World(this); this.world.build(); this.city = new City(this); this.city.build(land.pack, land.tex, land.info);
       this.sky = new Sky(this); this.fx = new Effects(this); this.post = new Post(r); this.shots = new Ballistics(this); this.camera = new CameraRig(this); this.pickups = new Pickups(this); this.pickups.build();
       this.hud.progress(0.87, 'Waking the neighbours'); await this.breathe();
-      this.player = new Player(this); this.cars = new Vehicles(this); this.cars.build(); this.npc = new Npcs(this); this.npc.build();
+      this.player = new Player(this); this.cars = new Vehicles(this); this.cars.build(); this.air = new Air(this); this.air.build(); this.npc = new Npcs(this); this.npc.build();
       this.missions = new Missions(this); this.hud.build();
       this.hud.progress(0.91, 'Tuning the radio'); await this.breathe();
       this.audio.prepare();
@@ -111,7 +112,7 @@ class Game {
 
   reset() {
     this.rng.reset(SEED); this.events.clear(); this.stats = blank(); this.pace = 1; this.fade = 1; this.grey = 0; this.boost = 1; this.focus.set(0, 0, 0);
-    this.sky.reset(); this.fx.reset(); this.shots.reset(); this.camera.reset(); this.world.reset(); this.pickups.reset(); this.player.reset(); this.player.teleport(this.world.marks.spawn); this.cars.reset(); this.npc.reset(); this.missions.reset(); this.hud.reset(); this.audio.reset();
+    this.sky.reset(); this.fx.reset(); this.shots.reset(); this.camera.reset(); this.world.reset(); this.pickups.reset(); this.player.reset(); this.player.teleport(this.world.marks.spawn); this.cars.reset(); this.air.reset(); this.npc.reset(); this.missions.reset(); this.hud.reset(); this.audio.reset();
   }
 
   // ---------------------------------------------------------------- frame
@@ -148,7 +149,7 @@ class Game {
       P.step(h, first); this.cars.step(h, first); this.npc.step(h);
     }
     if (C.shot && C.shot.type === 'free') this.focus.set(C.shot.to.x, 0, C.shot.to.z); else this.focus.copy(P.pos);
-    P.update(dt); this.npc.update(dt); C.update(dt); this.cars.update(dt); this.world.update(dt, this.focus); this.city.update(dt, C.cam.position, this.sky.night); this.pickups.update(dt); this.missions.update(dt); this.sky.update(dt, this.focus); this.fx.update(dt, C.cam); this.audio.update(dt);
+    P.update(dt); this.npc.update(dt); C.update(dt); this.cars.update(dt); this.air.update(dt); this.world.update(dt, this.focus); this.city.update(dt, C.cam.position, this.sky.night); this.pickups.update(dt); this.missions.update(dt); this.sky.update(dt, this.focus); this.fx.update(dt, C.cam); this.audio.update(dt);
     this.grey += ((P.dead || this.state === 'failed' ? 1 : 0) - this.grey) * Math.min(1, dt * 2.5);
   }
 
@@ -157,6 +158,7 @@ class Game {
     const I = this.input, P = this.player; if (this.state !== 'play' || P.dead || P.frozen || P.entering) return;
     if (I.hit('car')) {
       if (!P.car) { const c = this.cars.nearest(P.pos, PLAYER.carRange); if (c) P.enter(c); }
+      else if (P.car.air && !P.car.landed) this.hud.toast('Land before you get out.');
       else if (Math.abs(P.car.speed) < CARS.exitSpeed) this.cars.exit(P); else this.hud.toast('Slow down before you get out.');
     }
     if (I.hit('radio') && P.car) this.hud.toast(this.audio.nextStation());

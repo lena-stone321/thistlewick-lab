@@ -315,7 +315,7 @@ export class World {
     }
     for (const l of this.lamps) if (l.flicker) l.on = Math.sin(G.time * 31) + Math.sin(G.time * 13.7) * 1.3 > -1.35 ? 1 : 0.12;
     for (const p of this.pool) {
-      const u = p.userData;
+      const u = p.userData; if (u.lamp && u.lamp.moving && !u.key) p.position.set(u.lamp.x, u.lamp.y, u.lamp.z);
       if (!u.keep || !u.lamp) {
         u.w -= dt / LAMPS.fade;
         if (u.w <= 0) { u.w = 0; this.lightUp(p, this.want.shift()); }

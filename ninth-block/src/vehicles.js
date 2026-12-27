@@ -28,7 +28,7 @@ export function lanePath({ at, corner, dir }) {
   return pts;
 }
 
-class Car {
+export class Car {
   constructor(sys, type, ids, dims) {
     this.sys = sys; this.G = sys.G; this.type = type; this.ids = ids; this.dims = dims; this.spec = C.types[type];
     this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.up = new THREE.Vector3(0, 1, 0);
@@ -178,7 +178,7 @@ export class Vehicles {
     let slot = 0;
     const lanes = ['inner', 'outer'];
     for (const car of this.list) {
-      if (car.fleet) continue;
+      if (car.fleet || car.air) continue;
       car.clear(); car.taxi = false; car.god = false; car.onWreck = null;
       if (car.role === 'hero') { this.paint(car, C.heroColor); this.park(car, G.world.marks.car); car.locked = true; }
       else if (car.role === 'vin') { this.paint(car, 0x101114); this.park(car, G.world.marks.vincar); car.locked = true; car.maxHp = car.hp = C.vinHp; }
@@ -213,13 +213,13 @@ export class Vehicles {
   // --- people and cars
   nearest(pos, range) {
     let best = null, bd = range;
-    for (const c of this.list) { if (c.wreck || c.locked || c.away || c.burn > 0 || Math.abs(c.speed) > 4) continue; const s = Math.sin(c.yaw), k = Math.cos(c.yaw), dx = pos.x - c.pos.x, dz = pos.z - c.pos.z, lx = Math.max(0, Math.abs(dx * k - dz * s) - c.dims.wid / 2), lz = Math.max(0, Math.abs(dx * s + dz * k) - c.dims.len / 2), d = Math.hypot(lx, lz); if (d < bd) { bd = d; best = c; } }
+    for (const c of this.list) { if (c.wreck || c.locked || c.away || c.high || c.burn > 0 || Math.abs(c.speed) > 4) continue; const s = Math.sin(c.yaw), k = Math.cos(c.yaw), dx = pos.x - c.pos.x, dz = pos.z - c.pos.z, lx = Math.max(0, Math.abs(dx * k - dz * s) - c.dims.wid / 2), lz = Math.max(0, Math.abs(dx * s + dz * k) - c.dims.len / 2), d = Math.hypot(lx, lz); if (d < bd) { bd = d; best = c; } }
     return best;
   }
 
   board(car, who) {
     const { G } = this; if (car.driver === 'ai') this.bail(car, true);
-    car.driver = who; car.ai = null; car.role = car.role === 'traffic' || car.role === 'parked' ? 'taken' : car.role; G.audio.play('start', car.pos, { gain: 0.7 });
+    car.driver = who; car.ai = null; car.role = car.role === 'traffic' || car.role === 'parked' ? 'taken' : car.role; if (car.air) for (const t of ['Space: up', 'C: down', 'W A S D: fly', 'G: searchlight']) G.hud.toast(t, 11); else G.audio.play('start', car.pos, { gain: 0.7 });
     G.camera.cd = undefined; G.camera.swing = 1.8; G.events.emit('enter', car);
   }
 
@@ -259,7 +259,7 @@ export class Vehicles {
   step(dt, first) {
     const { G } = this, I = G.input;
     for (const c of this.list) {
-      if (c.away) continue;
+      if (c.away) continue; if (c.air) { G.air.step(c, dt, first); continue; }
       if (c.driver && c.driver.isPlayer) {
         const ok = G.state === 'play' && !c.driver.frozen;
         c.throttle = ok ? I.axis('back', 'forward') : 0; c.turn = ok ? I.axis('right', 'left') : 0; c.hand = ok ? I.down('jump') : true;
@@ -271,7 +271,7 @@ export class Vehicles {
       c.pose(dt); c.crashT = Math.max(0, c.crashT - dt); c.hornT = Math.max(0, c.hornT - dt);
       if (c.burn > 0 && !c.wreck) { c.burn -= dt; if (c.burn <= 0) c.explode(); }
     }
-    const list = this.list; for (let i = 0; i < list.length; i++) { const a = list[i]; if (a.away) continue; for (let j = i + 1; j < list.length; j++) if (!list[j].away && !(a.still && list[j].still)) this.bump(a, list[j]); }
+    const list = this.list; for (let i = 0; i < list.length; i++) { const a = list[i]; if (a.away || a.air) continue; for (let j = i + 1; j < list.length; j++) if (!list[j].away && !list[j].air && !(a.still && list[j].still)) this.bump(a, list[j]); }
     this.recycle(dt);
   }
 
@@ -344,7 +344,7 @@ export class Vehicles {
     if (A.check <= 0) {
       A.check = 0.12; A.gap = 99; const reach = A.chase ? 9 : 5 + v * 1.25;
       const test = (x, z, r, sameDir) => { for (let q = 2; q < reach + c.dims.len / 2; q += 1.5) { const p = path[(A.i + Math.round(q)) % n]; if ((p.x - x) ** 2 + (p.z - z) ** 2 < r * r) { const g = q - c.dims.len / 2 - (sameDir || 0); if (g < A.gap) A.gap = g; return; } } };
-      for (const o of this.list) { if (o === c || o.away) continue; const d = (o.pos.x - c.pos.x) ** 2 + (o.pos.z - c.pos.z) ** 2; if (d > 700) continue; for (const z of rings(o.dims)) test(o.pos.x + Math.sin(o.yaw) * z, o.pos.z + Math.cos(o.yaw) * z, 1.75, 0.9); }
+      for (const o of this.list) { if (o === c || o.away || o.high) continue; const d = (o.pos.x - c.pos.x) ** 2 + (o.pos.z - c.pos.z) ** 2; if (d > 700) continue; for (const z of rings(o.dims)) test(o.pos.x + Math.sin(o.yaw) * z, o.pos.z + Math.cos(o.yaw) * z, 1.75, 0.9); }
       if (!A.chase) for (const b of G.people) { if (b.dead || b.gone || b.car) continue; if ((b.pos.x - c.pos.x) ** 2 + (b.pos.z - c.pos.z) ** 2 < 600) test(b.pos.x, b.pos.z, 1.7, 0.7); }
     }
     if (A.gap < 99) goal = Math.min(goal, Math.max(0, (A.gap - 1.4) * 1.15));
@@ -376,7 +376,7 @@ export class Vehicles {
     const id = at(k0).pass, busy = this.list.some((o) => o !== c && !o.away && o.ai && o.ai.hold >= 0 && this.clash[id][o.ai.hold]);
     if (!busy) {
       let out = k0; while (out < k0 + 60 && at(out).pass === id) out++;
-      const m = at(out), full = this.list.some((o) => { if (o === c || o.away || (o.pos.x - m.x) ** 2 + (o.pos.z - m.z) ** 2 > 600) return false; for (let k = out; k < out + c.dims.len + 2; k += 1.5) { const p = at(Math.round(k)); for (const z of rings(o.dims)) if ((p.x - o.pos.x - Math.sin(o.yaw) * z) ** 2 + (p.z - o.pos.z - Math.cos(o.yaw) * z) ** 2 < 2.6) return !(o.speed > 5 && Math.cos(o.yaw - p.yaw) > 0.8); } return false; });
+      const m = at(out), full = this.list.some((o) => { if (o === c || o.away || o.high || (o.pos.x - m.x) ** 2 + (o.pos.z - m.z) ** 2 > 600) return false; for (let k = out; k < out + c.dims.len + 2; k += 1.5) { const p = at(Math.round(k)); for (const z of rings(o.dims)) if ((p.x - o.pos.x - Math.sin(o.yaw) * z) ** 2 + (p.z - o.pos.z - Math.cos(o.yaw) * z) ** 2 < 2.6) return !(o.speed > 5 && Math.cos(o.yaw - p.yaw) > 0.8); } return false; });
       if (!full || A.wait > 45) { A.hold = id; return 99; }
     }
     return Math.max(0, (k0 - half - 0.8) * 1.15);
@@ -430,7 +430,7 @@ export class Vehicles {
   update(dt) {
     const { G } = this, night = G.sky.night, cam = G.camera.cam.position, fx = G.fx, f = new THREE.Vector3(), o = new THREE.Vector3(); let lit = null;
     for (const c of this.list) {
-      if (c.away) continue;
+      if (c.away || c.air) continue;
       this.draw(c, dt); const D = c.dims; if (c.still) { c.rpm = 0; continue; } c.forward(f);
       const on = c.driver && c.lights && !c.wreck, dx = cam.x - c.pos.x, dz = cam.z - c.pos.z, dl = Math.hypot(dx, dz) || 1, facing = (dx * f.x + dz * f.z) / dl;
       if (on && night > 0.1) {

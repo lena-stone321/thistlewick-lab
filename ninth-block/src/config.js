@@ -258,6 +258,26 @@ export const FLEET = {
   platforms: [[10.7, 239.6], [10.7, 254.4], [10.7, 269.2]],                       // the raised strips of the bus station
 };
 
+// ---------------------------------------------------------------- planes and the helicopter
+// Places are [x, metres north, heading]. Lines are points [x, height, metres north] flown at a steady speed.
+export const AIR = {
+  liner: [80, 351, 270], jet: [-7, 331.5, 270], pad: [-30.4, 337.6, 180],
+  door: [1.02, 3.75, 2.42, 0],                    // the jet's door: out from the middle, along the body, height, tilt
+  linerBoxes: [[-2.1, 2.1, 2, 6.2, -14, 17.5], [-11, 11, 2.2, 3.6, -3.5, 1.5], [-0.5, 0.5, 0, 2.2, 13, 14.4], [-2.6, 2.6, 0, 2.2, -2, -0.4]],
+  jetBoxes: [[-1, 1, 0.9, 3.6, -5, 7.2], [-8, 8, 1.1, 1.6, -3.4, -0.4], [-0.3, 0.3, 0, 1.4, 5, 5.9], [-1.7, 1.7, 0, 1.4, -0.7, 0.4], [-3.3, 3.3, 5, 5.7, -7.8, -5.6], [0.98, 2.3, 0, 1.4, 3.37, 4.13]],
+  linerLights: { left: [11.6, 3.4, -4.6], right: [-11.6, 3.4, -4.6], tail: [0, 7, -17], top: [0, 5.6, 0], land: [[1.7, 2.5, 3], [-1.7, 2.5, 3]] },
+  jetLights: { left: [8.2, 1.6, -2.6], right: [-8.2, 1.6, -2.6], tail: [0, 5.6, -7.6], top: [0, 3.7, 1], land: [[1.2, 1.4, 1.4], [-1.2, 1.4, 1.4]] },
+  lines: {
+    home: { speed: 74, at: [[-150, 190, -820], [-60, 128, -330], [-6, 88, -40], [40, 74, 210], [70, 66, 520], [60, 90, 1100]] },          // low over the block, on its way to the airport
+    north: { speed: 82, at: [[260, 210, -800], [120, 160, -300], [40, 128, 40], [-30, 112, 330], [-160, 130, 1000]] },
+    west: { speed: 88, at: [[900, 170, 330], [300, 140, 230], [20, 126, 170], [-330, 150, 130], [-1000, 210, 190]] },
+    leave: { speed: 66, at: [[-60, 9, 351], [-150, 26, 352], [-330, 74, 372], [-900, 230, 470]] },
+  },
+  usual: ['north', 'west', 'north', 'home'], first: 25, every: [75, 150], view: 420,
+  area: [-196, 71, -366, 54], block: 54, edge: 63,   // where the helicopter can go
+  heli: { speed: 33, back: 11, fast: 44, turn: 1.15, climb: 9, sink: 8, ceiling: 130, radius: 2.3, spoolUp: 3.4, spoolDown: 6, water: -6.2, blades: 0.16 },
+};
+
 // ---------------------------------------------------------------- pedestrians and enemies
 export const PEDS = {
   count: 11, speed: [1.05, 1.55], panicSpeed: 4.6, hp: 45, idleChance: 0.34, idleTime: [5, 14], calmTime: 13,

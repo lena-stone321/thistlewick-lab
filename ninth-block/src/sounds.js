@@ -106,6 +106,11 @@ export function buildSounds(rng) {
   L.cricket = peak((() => { const a = zero(2); for (let c = 0; c < 4; c++) for (let k = 0; k < 3; k++) { const t = c * 0.5 + 0.05 + k * 0.034 + rng.next() * 0.004; add(a, shape(osc(0.02, () => 4350 + c * 25), (u, v) => Math.sin(Math.PI * v)), 0.7 + 0.3 * rng.next(), t); } return a; })(), 0.4);
   L.fire = peak(loop((() => { const a = peak(low(noise(3), 480)); for (let i = 0; i < 70; i++) add(a, decay(high(noise(0.012), 1500), 0.002), 0.4 + rng.next() * 1.2, rng.next() * 2.9); return a; })(), 0.4), 0.7);
 
+  // helicopter blades over a turbine, a passing airliner, and a siren that does not end
+  L.rotor = peak((() => { const n = len(1), a = new Float32Array(n), beats = 10; for (let i = 0; i < beats; i++) { const at = Math.round(i / beats * n), p = add(sweep(0.1, 128, 50, 0.018, 0.030), peak(decay(band(noise(0.1), 430, 0.8), 0.024, 0.006)), 0.7), g = i % 2 ? 0.84 : 1; for (let k = 0; k < p.length; k++) a[(at + k) % n] += p[k] * g; } const w = peak(low(noise(1), 1100, 0.7, true)); for (let i = 0; i < n; i++) { const t = i / n; a[i] += w[i] * (0.12 + 0.16 * Math.max(0, Math.cos(TAU * t * beats))) + 0.030 * Math.sin(TAU * 1240 * t) + 0.018 * Math.sin(TAU * 2470 * t + Math.sin(TAU * 3 * t)); } return a; })(), 0.85);
+  L.plane = peak(loop(add(add(peak(low(noise(4.6), 170)), peak(band(noise(4.6), 560, 0.5)), 0.5), peak(band(noise(4.6), 2100, 0.6)), 0.13), 0.6), 0.8);
+  L.wail = peak(low(osc(4.4, (t) => 780 + 330 * Math.sin(TAU * t / 4.4 - 1.4), (p) => Math.tanh(2 * Math.sin(p))), 1700, 0.7, true), 0.5);
+
   // ---------------------------------------------------------------- instruments, one note each, played at other pitches by the band
   const N = {}, hz = (m) => 440 * 2 ** ((m - 69) / 12);
   N.keys = done((() => { const f = hz(60), a = zero(2.8); for (let i = 0; i < a.length; i++) { const t = i / RATE; a[i] = Math.sin(TAU * f * t + 1.5 * Math.exp(-t / 0.45) * Math.sin(TAU * f * t)) * Math.exp(-t / 1.0) + 0.05 * Math.sin(TAU * f * 14 * t) * Math.exp(-t / 0.05); } return a; })(), 0.7);

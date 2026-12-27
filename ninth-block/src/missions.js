@@ -73,7 +73,7 @@ export class Missions {
   // Put the whole block into the state a stage expects. Used for a new chapter and after a failure.
   place(S, ch) {
     const { G } = this, P = G.player, arms = this.save && this.save.arms;
-    G.events.clear(); G.fx.reset(); G.shots.reset(); G.camera.reset(); G.world.reset(); G.pickups.reset(); P.reset(); G.cars.reset(); G.npc.reset(); G.hud.reset(); this.clearBottles(); G.grey = 0; G.boost = 1; G.fade = 0; this.fadeTo = 1; G.audio.setMood(null);
+    G.events.clear(); G.fx.reset(); G.shots.reset(); G.camera.reset(); G.world.reset(); G.pickups.reset(); P.reset(); G.cars.reset(); G.air.reset(); G.npc.reset(); G.hud.reset(); this.clearBottles(); G.grey = 0; G.boost = 1; G.fade = 0; this.fadeTo = 1; G.audio.setMood(null);
     G.sky.setHour(S.hour, true); G.sky.set(S.weather, true);
     if (arms) P.arms.restore(arms);
     this.kit(S);
